@@ -1569,14 +1569,6 @@
       calc(T`1-0{,}125P=0\iff 1=0{,}125P\iff P=\frac{1}{0{,}125}=8`)+'</li></ol>');
     step('Bảng biến thiên',[
       'Vì '+m(T`1000e^{-0{,}125P}>0`)+', dấu của '+m(T`TR'(P)`)+' là dấu của '+m(T`1-0{,}125P`)+'.',
-      [null,T`\begin{aligned}
-      P=7\in(0,8)&:\quad 1-0{,}125\cdot7=0{,}125>0,\\
-      P=9\in(8,+\infty)&:\quad 1-0{,}125\cdot9=-0{,}125<0.
-      \end{aligned}`],
-      [null,T`\begin{aligned}
-      TR(0)&=0,\qquad TR(8)=1000\cdot8\cdot e^{-0{,}125\cdot8}=\frac{8000}{e},\\
-      \lim_{P\to+\infty}TR(P)&=\lim_{P\to+\infty}\frac{1000P}{e^{0{,}125P}}=0.
-      \end{aligned}`],
       'Bảng biến thiên của hàm doanh thu',
       ['dTable',T`\begin{array}{c|ccccc}P&0&&8&&+\infty\\\hline TR^\prime&&+&0&-&\\\hline TR&0&\nearrow&\dfrac{8000}{e}&\searrow&0\end{array}`],
       'Vậy doanh thu lớn nhất khi giá bán '+m('P=8')+'.'
@@ -1595,8 +1587,8 @@
       calc(T`TR(0)=1000\cdot0\cdot e^{-0{,}125\cdot0}=1000\cdot0\cdot1=0`)+
       '<p>Thay cả hai chữ P bằng '+link('dEight','giá 8 từ phương trình đạo hàm')+'. Hệ số 1000 và số −0,125 giữ nguyên từ hàm cầu.</p>'+
       calc(T`TR(8)=1000\cdot8\cdot e^{-0{,}125\cdot8}=8000e^{-1}=\frac{8000}{e}`)+
-      '<p>Điền phân số ngay dưới 8 ở hàng TR. Ô cuối ghi 0 theo giới hạn sau.</p>'+
-      calc(T`\lim_{P\to+\infty}TR(P)=\lim_{P\to+\infty}\frac{1000P}{e^{0{,}125P}}=0`)+
+      '<p>Điền phân số ngay dưới 8 ở hàng TR. Điền 0 ở đầu bên phải của hàng TR.</p>'+
+      extra('Vì sao ô ngoài cùng bên phải là 0',calc(T`\lim_{P\to+\infty}TR(P)=\lim_{P\to+\infty}\frac{1000P}{e^{0{,}125P}}=0`))+
       '<p>Hai mũi tên gặp nhau ở cột P = 8. Đề hỏi mức giá nên kết luận P = 8.</p>'+
       extra('Bấm máy và chọn số thử khi đổi đề','<p>Vào MENU → Tính toán. Nhập 1 − 0.125 × 7 rồi bấm =. Thay 7 bằng 9 và bấm = lần nữa. Kết quả lần lượt là 0,125 và −0,125 để điền dấu + và −.</p><p>Nếu đề có nhiều mốc, sắp xếp chúng và thử một số trong từng khoảng. Với khoảng có hai đầu hữu hạn, lấy trung bình hai đầu. Với khoảng sang vô cực bên phải, lấy đầu trái cộng 1.</p>')+
       extra('Đối chiếu bài giảng','Chương 2, Ví dụ 14 dùng chỉ số yx cho hệ số co giãn. Dạng 2, dòng 792 viết TR = P · Q theo sản lượng. Bài này cho cầu theo giá nên viết TR theo P.'));
