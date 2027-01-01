@@ -1079,7 +1079,8 @@
             T`Thử ở cầu $${coeff(D[j], 'd', j)}$ phải được $${quant[j]}$.`,
           );
         });
-      book.answer = T`$P^*=${vec(...P)}$.` + (!priceOnly ? T` $Q^*=${vec('@q0', '@q1', '@q2')}$.` : '');
+      book.answer = T`Bộ giá cân bằng $(P_1,P_2,P_3)^T=${vec(...P)}$.` +
+        (!priceOnly ? T` Bộ lượng cân bằng $(Q_1,Q_2,Q_3)^T=${vec('@q0', '@q1', '@q2')}$.` : '');
     }
 
     if (g === 5) {

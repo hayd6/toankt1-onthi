@@ -33,12 +33,12 @@ function producer(A, b, c, h, F, story, src) {
       ],
       [
         'Thế lại vào giá và lãi',
-        T`@p_*=${A}-${b}\cdot ${n(q)}=${n(p)}|@\Pi_*=${d}\cdot ${n(q)}-${n(B)}\cdot ${n(q)}^2-${F}=${n(l)}`,
-        'Thế vào hàm ban đầu. Đạo hàm tại nghiệm chỉ cho số 0.',
+        T`@p(q)=${A}-${b}q|@p(${n(q)})=${A}-${b}\cdot ${n(q)}=${n(p)}|@\Pi(${n(q)})=${d}\cdot ${n(q)}-${n(B)}\cdot ${n(q)}^2-${F}=${n(l)}`,
+        T`Lấy sản lượng $q=${n(q)}$ từ phương trình $\Pi'(q)=0$, rồi thế vào hàm cầu ngược và hàm lợi nhuận.`,
       ],
       [
         'Đảo hàm cầu rồi tính co giãn',
-        T`@q(p)=\frac{${A}-p}{${b}},\qquad q'(p)=-\frac{1}{${b}}|@E=q'(p_*)\frac{p_*}{q_*}=-\frac{1}{${b}}\cdot\frac{${n(p)}}{${n(q)}}\approx ${n(E, 4)}|Khi giá tăng 1% quanh mức này, lượng cầu giảm xấp xỉ ${number(-E)}%, các yếu tố khác giữ nguyên.`,
+        T`@q(p)=\frac{${A}-p}{${b}},\qquad q'(p)=-\frac{1}{${b}}|@E(p)=q'(p)\frac{p}{q(p)}|@E(${n(p)})=-\frac{1}{${b}}\cdot\frac{${n(p)}}{${n(q)}}\approx ${n(E, 4)}|Khi giá tăng 1% quanh mức này, lượng cầu giảm xấp xỉ ${number(-E)}%, các yếu tố khác giữ nguyên.`,
         'Đề cho giá theo lượng, còn công thức cần lượng theo giá. Giải ra q trước.',
       ],
     ],
@@ -76,7 +76,7 @@ function retailer(p0, q0, step, gain, c, F, story, src) {
       ],
       [
         'Đạo hàm theo p',
-        T`@\Pi'=${B}-${2 * b}p=0\Rightarrow p_*=\frac{${B}}{${2 * b}}=${n(p)}|$0\le p_*\le ${n(A / b)}$ và $\Pi''=-${2 * b}<0$ nên lợi nhuận lớn nhất tại giá này.`,
+        T`@\Pi'=${B}-${2 * b}p=0\Rightarrow p=\frac{${B}}{${2 * b}}=${n(p)}|$0\le ${n(p)}\le ${n(A / b)}$ và $\Pi''=-${2 * b}<0$ nên lợi nhuận lớn nhất tại $p=${n(p)}$.`,
         'Chỉ xét giá không âm và lượng bán không âm.',
       ],
       [
@@ -171,7 +171,7 @@ function exponential(A, k, p0, kind, src) {
       ],
       [
         'Xét dấu',
-        T`@1-${n(k, 4)}p=0\Rightarrow p_*=\frac1{${n(k, 4)}}=${n(z)}|Hàm mũ dương, $R'>0$ trước ${number(z)}, $R'<0$ sau ${number(z)}. Vậy $R$ lớn nhất tại $p_*=${n(z)}$.|c) Tại giá tối ưu, hệ số co giãn của cầu là|@E(p_*)=-${n(k, 4)}\cdot ${n(z)}=-1|Vậy cầu co giãn đơn vị. Quanh mức giá này, nếu giá tăng 1% thì lượng cầu giảm xấp xỉ 1%.`,
+        T`@R'(p)=0\iff 1-${n(k, 4)}p=0\iff p=\frac1{${n(k, 4)}}=${n(z)}|Hàm mũ dương nên $R'(p)>0$ khi $0\le p<${n(z)}$ và $R'(p)<0$ khi $p>${n(z)}$. Vậy $R$ lớn nhất tại $p=${n(z)}$.|c) Thế giá vừa tìm vào $E(p)=-${n(k, 4)}p$.|@E(${n(z)})=-${n(k, 4)}\cdot ${n(z)}=-1|Vậy cầu co giãn đơn vị. Quanh mức giá này, nếu giá tăng 1% thì lượng cầu giảm xấp xỉ 1%.`,
         'Tăng rồi giảm cho cực đại. Tại đây cầu co giãn đơn vị.',
       ],
     ],

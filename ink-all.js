@@ -28,7 +28,7 @@ function inkRuleFor(s) {
     [/Khử ô/, T`d_i:=m d_i+k d_j,\quad m a_{ij}+k a_{jj}=0,\quad m\ne0`],
     [/Đọc ma trận/, T`r(A)=r(A\mid B)=n\Rightarrow\text{nghiệm duy nhất}`],
     [/Thế ngược/, T`P_i=\frac{b_i-\sum_{j>i}a_{ij}P_j}{a_{ii}}`],
-    [/Tính lượng/, T`Q_i^*=Q_{S_i}(P^*)=Q_{D_i}(P^*)`],
+    [/Tính lượng/, T`Q_i=Q_{S_i}(P_1,P_2,P_3)=Q_{D_i}(P_1,P_2,P_3)`],
     [/Tính định thức|Thay cột/, T`\det A=a(ei-fh)-b(di-fg)+c(dh-eg)`],
     [/Chia cho định/, T`P_i=\frac{\det A_i}{\det A}`],
     [/Cho cung/, T`S(Q_0)=D(Q_0),\quad Q_0\ge0`],
