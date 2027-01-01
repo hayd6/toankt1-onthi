@@ -143,6 +143,7 @@
         val('t', target, 'Độ co giãn yêu cầu');
         val('d', div, 'Hệ số khi gom các hạng cùng bậc');
         const pow = sq ? 'P^2' : 'P',
+          numerator = sq ? T`-2\cdot @bP^2` : '-@bP',
           sol = sq ? T`\sqrt{\frac{@a}{@d\cdot @b}}` : T`\frac{@a}{@d\cdot @b}`;
         const opt = sq ? Math.sqrt(aa / (div * bb)) : aa / (div * bb);
         const plus = !sq || i === 13;
@@ -155,7 +156,10 @@
         row(
           'Đạo hàm theo giá',
           'Với P không âm và Q dương, ta có',
-          [T`Q'=${D}`, T`\eta=Q'\frac{P}{Q}=\frac{${D}${sq ? '' : 'P'}${sq ? '^2' : ''}}{${f}}`],
+          [
+            T`Q_D'(P)=${D}`,
+            T`\eta(P)=Q_D'(P)\frac{P}{Q_D(P)}=\frac{(${D})P}{${f}}=\frac{${numerator}}{${f}}`,
+          ],
           'Số đầu @a là hằng nên đạo hàm bằng 0.',
           sq
             ? 'Hạ mũ 2 xuống trước @b, giảm mũ còn 1. Nhân thêm P ở tử nên trở lại bình phương.'
@@ -166,12 +170,13 @@
           T`Theo đề, ta cần tìm $P$ sao cho $\eta(P)=@t$.`,
           [
             T`\begin{aligned}
-            \frac{(${D})P}{${f}}=@t &\iff (${D})P=(@t)(${f})\\
+            \frac{${numerator}}{${f}}=@t &\iff ${numerator}=(@t)(${f})\\
             &\iff ${div === 2 ? '' : T`${div - 1}\cdot `}@b${pow}=@a-@b${pow}.
             \end{aligned}`,
-            T`@d\cdot @b${pow}=@a\Rightarrow P=${sol}${symbol ? '' : Number.isInteger(opt) ? '=' + opt : '\\approx ' + dec(opt, 4)}`,
+            T`@d\cdot @b${pow}=@a\iff ${pow}=\frac{@a}{@d\cdot @b}${sq ? T`\iff P=${sol}\quad(P\ge0)` : ''}`,
+            ...(!symbol ? [T`P${Number.isInteger(opt) ? '=' : '\\approx'} ${dec(opt, 4)}`] : []),
           ],
-          T`Thay $\eta(P)$ bằng phân thức ở bước trước. Nhân hai vế với $${f}$ rồi rút gọn.`,
+          T`Giữ nguyên tử số đã gộp $${numerator}$. Nhân hai vế với $${f}$ rồi rút gọn.`,
           T`Hệ số trước $b${pow}$ là ${div - 1} + 1 = @d. ${sq ? 'Chia rồi lấy căn dương vì P là giá.' : 'Chia hai vế cho cả hệ số của P.'}`,
         );
         if (plus) {
