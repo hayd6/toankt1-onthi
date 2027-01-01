@@ -245,10 +245,11 @@
           if (rate)
             row(
               'Đổi phần trăm thành số lượng',
-              'Dùng vi phân tại mức giá ban đầu.',
+              T`Với $P_0=@p$ và mức tăng $r=@r$ (%), ta có`,
               [
-                T`\Delta P=@p\cdot\frac{@r}{100}=@h`,
-                T`\Delta Q\approx Q'(@p)\Delta P=Q'(@p)\cdot @h=-@m e^{-@k\cdot @p}\cdot @h`,
+                T`\Delta P=P_0\cdot\frac{r}{100}=@p\cdot\frac{@r}{100}=@h`,
+                T`\begin{aligned}\Delta Q&\approx Q'(P_0)\Delta P=Q'(@p)\cdot @h\\
+                &=-@m e^{-@k\cdot @p}\cdot @h\end{aligned}`,
                 T`\Delta Q\approx ${dec((-a * k * Math.exp(el) * p * rate) / 100, 4)}`,
               ],
               '@p là giá cũ. Nhân giá cũ với @r rồi chia 100 để ra phần tăng @h.',
@@ -1527,6 +1528,7 @@
     }
     step('a) Đạo hàm của hàm cầu',[
       'Ký hiệu '+m('Q_D(P)=D(P)')+'. Ta có',
+      [null,T`(Ce^u)'=Cu'e^u\qquad(C\text{ là hằng số}).`],
       ['dSlope',T`\begin{aligned}Q_D'(P)&=\left(1000e^{-0{,}125P}\right)'\\
       &=1000(-0{,}125)e^{-0{,}125P}\\
       &=-125e^{-0{,}125P}.\end{aligned}`]
@@ -1627,7 +1629,10 @@
       .map(({ name, lead, form, notes }, j) => {
         const heading = para(lead, false);
         const law = inkRuleFor(name);
-        const formulas = form.map(t => '<div class="eq tapMath">'+math(mark(t,false),true)+'</div>').join('');
+        // Keep the source lines intact for the arrows. Some already start with the rule.
+        const inlineRule = /^(Đổi phần|Chia cho giai|Thặng dư|Đọc hệ số để lập|Chia cho định)/.test(name);
+        const paperLines = law && !inlineRule ? [law, ...form] : form;
+        const formulas = paperLines.map(t => '<div class="eq tapMath">'+math(mark(t,false),true)+'</div>').join('');
         const diagrams = guideDiagram(e,j,mark,text);
         const rule = law ? '<div class="eq">'+math(law,true)+'</div>' : '';
         const ns = notes.map(note => '<li>'+text(note)+'</li>').join('');
