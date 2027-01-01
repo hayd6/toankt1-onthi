@@ -202,7 +202,13 @@
             T`Nhân P vào từng hạng của hàm cầu. Giữ hệ số @a và @b khi lấy đạo hàm từng lũy thừa của P.`,
             T`Thế $(P)'=1$ và $(P^{${degree}})'=${degree}P^{${degree}-1}$, rồi rút gọn. Đặt đạo hàm bằng 0 để tìm $P_*$.`,
           );
-          book.steps.at(-1).conclusion = T`Vậy doanh thu lớn nhất khi $P=${price}$.`;
+          const revenueStep = book.steps.at(-1);
+          revenueStep.paperForm = [
+            T`TR(P)=P(${f})=@a P-@bP^{${degree}}`,
+            T`TR'(P)=@a-${degree}\cdot @b${pow}.`,
+            ...revenueStep.form.slice(3),
+          ];
+          revenueStep.conclusion = T`Vậy doanh thu lớn nhất khi $P=${price}$.`;
         }
         book.answer = T`Giá cho độ co giãn yêu cầu là $P=${sol}${symbol ? '' : Number.isInteger(opt) ? '=' + opt : '\\approx ' + dec(opt, 4)}$.${plus ? (r === 1 ? ' Đây cũng là giá tối đa hóa doanh thu.' : T` Doanh thu lớn nhất tại $P=\frac{@a}{2\cdot @b}${symbol ? '' : '=' + aa / (2 * bb)}$.`) : ''}`;
       } else {
@@ -1393,6 +1399,7 @@
       for(const key of ['answer','check','rule'])item[key]=notation(item[key]);
       for(const step of item.steps){
         step.form=step.form.map(notation);
+        if(step.paperForm) step.paperForm=step.paperForm.map(notation);
         step.lead=notation(step.lead);
         if(step.conclusion) step.conclusion=notation(step.conclusion);
       }
@@ -1659,13 +1666,13 @@
         .join('');
     const q = para(e.q, false);
     const steps = e.steps
-      .map(({ name, lead, form, notes, part, conclusion }, j) => {
+      .map(({ name, lead, form, notes, part, conclusion, paperForm }, j) => {
         const title = part ? `<h3 class="examPart">${part}</h3>` : '';
         const heading = para(lead, false);
         const law = inkRuleFor(name);
         // Keep the source lines intact for the arrows. Some already start with the rule.
         const inlineRule = /^(Đạo hàm của hàm cầu|Lập doanh thu|Tối đa hóa doanh thu|Đổi phần|Chia cho giai|Thặng dư|Đọc hệ số để lập|Chia cho định)/.test(name);
-        const paperLines = law && !inlineRule ? [law, ...form] : form;
+        const paperLines = paperForm ?? (law && !inlineRule ? [law, ...form] : form);
         const formulas = paperLines.map(t => '<div class="eq tapMath">'+math(mark(t,false),true)+'</div>').join('');
         const diagrams = guideDiagram(e,j,mark,text);
         const rule = law ? '<div class="eq">'+math(law,true)+'</div>' : '';
