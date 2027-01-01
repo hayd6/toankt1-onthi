@@ -163,12 +163,15 @@
         );
         row(
           'Giải ngược ra giá',
-          'Theo yêu cầu của đề,',
+          T`Theo đề, ta cần tìm $P$ sao cho $\eta(P)=@t$.`,
           [
-            T`\eta=@t\iff \frac{(${D})P}{${f}}=@t\iff ${String(div - 1)}\cdot @b${pow}=@a-@b${pow}`,
+            T`\begin{aligned}
+            \frac{(${D})P}{${f}}=@t &\iff (${D})P=(@t)(${f})\\
+            &\iff ${div === 2 ? '' : T`${div - 1}\cdot `}@b${pow}=@a-@b${pow}.
+            \end{aligned}`,
             T`@d\cdot @b${pow}=@a\Rightarrow P=${sol}${symbol ? '' : Number.isInteger(opt) ? '=' + opt : '\\approx ' + dec(opt, 4)}`,
           ],
-          'Nhân chéo hai mẫu rồi đổi dấu hai vế. Chuyển hạng âm chứa giá sang trái thành cộng.',
+          T`Thay $\eta(P)$ bằng phân thức ở bước trước. Nhân hai vế với $${f}$ rồi rút gọn.`,
           T`Hệ số trước $b${pow}$ là ${div - 1} + 1 = @d. ${sq ? 'Chia rồi lấy căn dương vì P là giá.' : 'Chia hai vế cho cả hệ số của P.'}`,
         );
         if (plus)

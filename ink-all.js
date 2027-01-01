@@ -4,7 +4,6 @@ function inkRuleFor(s) {
     [/Đạo hàm của hàm cầu/, T`(Ae^u)'=A\,u'e^u`],
     [/Đạo hàm theo giá/, T`(P^n)'=nP^{n-1},\quad\varepsilon_{yx}=Q_D'(P)\frac{P}{Q_D(P)}`],
     [/co giãn/, T`\varepsilon_{yx}(P_0)=Q_D'(P_0)\frac{P_0}{Q_D(P_0)}`],
-    [/Giải ngược/, T`\varepsilon_{yx}(P)=c\iff P Q_D'(P)=cQ_D(P)\quad(Q>0)`],
     [/Đổi phần/, T`\Delta P=P_0\frac{r}{100},\quad\Delta Q\approx Q_D'(P_0)\Delta P`],
     [/doanh thu/, T`TR(P)=P Q_D(P),\quad (uv)'=u'v+uv'`],
     [/Tìm đúng góc/, T`h=x-a,\quad f(a)=\sin(ka)`],
