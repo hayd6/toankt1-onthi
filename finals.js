@@ -301,14 +301,21 @@
             'Lập doanh thu và tìm nghiệm',
             'Hàm doanh thu là',
             [
-              T`TR(P)=P Q_D(P)=P(@a e^{-@k P})`,
+              T`TR(P)=P Q_D(P)=P(@a e^{-@k P})=@a P e^{-@k P}`,
               T`TR'(P)=P'(@a e^{-@k P})+P(@a e^{-@k P})'`,
+              T`=1\cdot(@a e^{-@k P})+P\cdot(-@m e^{-@k P})`,
               T`TR'(P)=@a e^{-@k P}-@m P e^{-@k P}=@a e^{-@k P}(1-@k P)`,
               T`TR'(P)=0\iff @a e^{-@k P}(1-@k P)=0\iff 1-@k P=0\iff P=\frac{1}{@k}=@z`,
             ],
             'Đạo hàm tích theo hai lượt. Lượt đầu đạo hàm P được 1. Lượt sau giữ P và nhân với đạo hàm lượng vừa tính.',
             '@a và hàm mũ đều dương. Chỉ cần giải ngoặc cuối. Số 1 do đạo hàm P, chia cho @k để tìm @z.',
           );
+          const revenueStep = book.steps.at(-1);
+          revenueStep.paperForm = [
+            revenueStep.form[0],
+            T`TR'(P)=@a e^{-@k P}(1-@k P)`,
+            revenueStep.form.at(-1),
+          ];
           row(
             'Xét dấu và kết luận',
             'Bảng biến thiên',
@@ -1514,8 +1521,10 @@
       return pair(line(0),line(1),given+' Giá cũ nhân tỷ lệ tăng để tìm ΔP.',
         previous+' Thế giá cũ vào đạo hàm, nhân với ΔP.');
     if(name.startsWith('Lập doanh'))
-      return pair(line(0),line(1),given+' Thế cả hàm cầu vào sau P.',
-        from('Đạo hàm của hàm cầu')+' Đạo hàm P ở tích đầu, đạo hàm hàm cầu ở tích sau.');
+      return diagram(line(0),given+' Thế cả hàm cầu vào sau P.')+
+        groupInk(mark => tex(T`TR'(P)=${mark(T`P'(@a e^{-@k P})`)}+${mark(T`P(@a e^{-@k P})'`)}`),
+          ['Thay cả đạo hàm P bằng 1.', from('Đạo hàm của hàm cầu')+' Thay cả đạo hàm hàm cầu.'])+
+        diagram(line(2),note(0))+diagram(line(3),'Đặt cả cụm '+math(tex(T`@a e^{-@k P}`))+' làm nhân tử chung.');
     if(name.startsWith('Tối đa hóa'))
       return diagram(line(0),given+' '+note(0))+diagram(line(2),note(1));
     if(name.startsWith('Xét dấu'))
