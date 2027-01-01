@@ -448,11 +448,11 @@
           'Thế tâm vào từng dòng',
           'Suy ra',
           [
-            T`f(@a)=\sin(@t)=@v0`,
-            T`f'(@a)=@k\cos(@t)=@k\cdot (${cs})=@v1`,
-            T`f''(@a)=-@b\sin(@t)=-@b\cdot (${sn})=@v2`,
-            T`f'''(@a)=-@d\cos(@t)=-@d\cdot (${cs})=@v3`,
-            T`f^{(4)}(@a)=@e\sin(@t)=@e\cdot (${sn})=@v4`,
+            T`f(@a)=\sin(@k\cdot @a)=\sin(@t)=@v0`,
+            T`f'(@a)=@k\cos(@k\cdot @a)=@k\cos(@t)=@v1`,
+            T`f''(@a)=-@b\sin(@k\cdot @a)=-@b\sin(@t)=@v2`,
+            T`f'''(@a)=-@d\cos(@k\cdot @a)=-@d\cos(@t)=@v3`,
+            T`f^{(4)}(@a)=@e\sin(@k\cdot @a)=@e\sin(@t)=@v4`,
           ],
           'Các dòng bậc 0, 2, 4 dùng sin là @s. Dòng 1 và 3 dùng cos là @c.',
           'Giữ dấu của hệ số trước hàm khi nhân. Hạng có giá trị 0 chỉ bỏ ở bước rút gọn.',
@@ -511,9 +511,9 @@
           'Ta có',
           [
             T`f(x_0)=\sqrt[3]{x_0+@b}=\sqrt[3]{@a+@b}=\sqrt[3]{8}=2`,
-            T`f'(x)=\frac13(x+@b)^{-2/3},\quad f'(@a)=\frac13\cdot 8^{-2/3}=\frac{1}{3\cdot2^2}=\frac1{12}`,
-            T`f''(x)=-\frac29(x+@b)^{-5/3},\quad f''(@a)=-\frac29\cdot 8^{-5/3}=-\frac{2}{9\cdot 2^5}=-\frac1{144}`,
-            T`f'''(x)=\frac{10}{27}(x+@b)^{-8/3},\quad f'''(@a)=\frac{10}{27}\cdot 8^{-8/3}=\frac{10}{27\cdot 2^8}=\frac{5}{3456}`,
+            T`f'(x)=\frac13(x+@b)^{-2/3},\quad f'(@a)=\frac13(@a+@b)^{-2/3}=\frac13\cdot8^{-2/3}=\frac1{12}`,
+            T`f''(x)=-\frac29(x+@b)^{-5/3},\quad f''(@a)=-\frac29(@a+@b)^{-5/3}=-\frac29\cdot8^{-5/3}=-\frac1{144}`,
+            T`f'''(x)=\frac{10}{27}(x+@b)^{-8/3},\quad f'''(@a)=\frac{10}{27}(@a+@b)^{-8/3}=\frac{10}{27}\cdot8^{-8/3}=\frac{5}{3456}`,
           ],
           'Hạ số mũ xuống nhân rồi trừ 1 để lấy mũ mới. Đạo hàm của cả cụm x + @b bằng 1.',
           'Thay cả cụm x + @b bằng 8 từ bước trước. Mũ âm chuyển xuống mẫu và căn bậc ba của 8 bằng 2.',
@@ -552,11 +552,11 @@
         );
         row(
           'Lấy đạo hàm tại 0',
-          'Maclaurin là khai triển Taylor tại tâm 0 theo đề. Đặt',
+          'Tâm Maclaurin theo đề là',
           [
-            T`x_0=0,\quad u=@k x+1,\quad u'=@k,\quad u(0)=@k\cdot0+1=1,\quad f(0)=1^{@m}=1`,
-            T`f'=@k\cdot @m u^{@b},\quad f'(0)=@k\cdot @m\cdot1^{@b}=${k * m}`,
-            T`f''=@k^2\cdot @m\cdot @b u^{${m - 2}},\quad f''(0)=@k^2\cdot @m\cdot @b\cdot1^{${m-2}}=${k * k * m * (m - 1)}`,
+            T`x_0=0,\qquad f(0)=(@k\cdot0+1)^{@m}=1`,
+            T`f'(x)=@k\cdot @m(@k x+1)^{@b},\quad f'(0)=@k\cdot @m(@k\cdot0+1)^{@b}=${k * m}`,
+            T`f''(x)=@k^2\cdot @m\cdot @b(@k x+1)^{${m - 2}},\quad f''(0)=@k^2\cdot @m\cdot @b(@k\cdot0+1)^{${m-2}}=${k * k * m * (m - 1)}`,
           ],
           'Lần đầu hạ @m, nhân @k do hàm trong. Lần sau hạ @b và nhân thêm @k.',
           'Thế 0 thì ngoặc bằng 1. Mọi lũy thừa của 1 vẫn là 1.',
@@ -565,7 +565,7 @@
           'Tìm x trước khi thế',
           'Từ công thức Maclaurin,',
           [
-            T`f(x)=T_2(x)+R_2(x),\quad T_2(x)=f(x_0)+\frac{f'(x_0)}{1!}x+\frac{f''(x_0)}{2!}x^2\quad(x_0=0)`,
+            T`T_2(x)=f(0)+\frac{f'(0)}{1!}x+\frac{f''(0)}{2!}x^2`,
             T`T_2(x)=1+\frac{${k * m}}{1!}x+\frac{${k * k * m * (m - 1)}}{2!}x^2=1+${k * m}x+${coefficient}x^2`,
             T`@k x+1=@t\Rightarrow x=\frac{@t-1}{@k}=@x`,
             T`T_2(@x)=1+${k * m}(@x)+${coefficient}(@x)^2=${dec(v)}`,
@@ -1562,8 +1562,15 @@
     if(name.startsWith('Tối đa hóa'))
       return diagram(line(0),given+' '+note(0))+diagram(line(2),note(1));
     if(name.startsWith('Thế tâm'))
-      return pair(line(0),line(1),from('Tìm đúng góc')+' Lấy góc đã tính khi thế tâm vào sin.',
-        from('Tính đủ bốn')+' Dùng cùng góc cho cos. '+note(0));
+      return groupInk(mark => tex(T`${mark('@k\\cdot @a')}=${mark('@t')}`), [
+        given+' Thế cả tâm x₀ vào đối số của sin và cos.',
+        from('Tìm đúng góc')+' Dùng góc đã tính cho cả năm dòng. '+note(0),
+      ]);
+    if(name.startsWith('Đạo hàm và thế tâm'))
+      return groupInk(mark => tex(T`${mark('(x+@b)')} \longrightarrow ${mark('(@a+@b)')}=8`), [
+        'Cụm giữ nguyên trong các công thức đạo hàm.',
+        given+' Thế tâm x₀ vào x, giữ nguyên số cộng trong căn.',
+      ])+diagram(line(1), 'Mũ âm đưa 8 xuống mẫu. Căn bậc ba của 8 bằng 2.');
     if(name.startsWith('Chia cho giai'))
       return pair(line(1),line(2),from('Thế tâm')+' Thay cả bộ giá trị đạo hàm vào từng tử số.',note(1));
     if(name.startsWith('Lập đa thức'))
@@ -1728,7 +1735,7 @@
         const heading = para(lead, false);
         const law = inkRuleFor(name);
         // Keep the source lines intact for the arrows. Some already start with the rule.
-        const inlineRule = /^(Đổi căn|Đạo hàm và thế tâm|Đạo hàm của hàm cầu|Lập doanh thu|Tối đa hóa doanh thu|Đổi phần|Chia cho giai|Lập đa thức|Tìm x trước|Thặng dư|Đọc hệ số để lập|Chia cho định)/.test(name);
+        const inlineRule = /^(Đổi căn|Đạo hàm và thế tâm|Lấy đạo hàm tại 0|Đạo hàm của hàm cầu|Lập doanh thu|Tối đa hóa doanh thu|Đổi phần|Chia cho giai|Lập đa thức|Tìm x trước|Thặng dư|Đọc hệ số để lập|Chia cho định)/.test(name);
         const paperLines = paperForm ?? (law && !inlineRule ? [law, ...form] : form);
         const formulas = paperLines.map(t => '<div class="eq tapMath">'+math(mark(t,false),true)+'</div>').join('');
         const diagrams = guideDiagram(e,j,mark,text);
