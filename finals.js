@@ -368,7 +368,7 @@
     if (g === 2) {
       const kind = [0, 1, 2, 3, 1, 1, 2, 3, 1, 2, 3, 1, 1, 2, 3, 1][i];
       use(kind - 1);
-      const rule = T`T_n(x)=\sum_{j=0}^n\frac{f^{(j)}(a)}{j!}(x-a)^j,\quad h=x-a`;
+      const rule = T`f(x)=\sum_{j=0}^n\frac{f^{(j)}(x_0)}{j!}(x-x_0)^j+R_n(x)`;
       if (kind === 1) {
         const [k, r, deg] = {
           1: [2, 1, 4],
@@ -418,9 +418,9 @@
         );
         row(
           'Tìm đúng góc để thay',
-          'Đặt',
-          [T`a=@a,\quad h=x-a=${r ? 'x-@a' : 'x'}`, T`@k a=@k\cdot @a=@t,\quad\sin(@t)=@s,\quad\cos(@t)=@c`],
-          'Tâm @a nằm sau chữ “tại”. Lấy x trừ tâm để có h.',
+          'Tâm khai triển theo đề là',
+          [T`x_0=@a,\quad h=x-x_0=${r ? 'x-@a' : 'x'}`, T`@k x_0=@k\cdot @a=@t,\quad\sin(@t)=@s,\quad\cos(@t)=@c`],
+          'Đề ghi “tại x = @a” nên x₀ = @a. Lấy x trừ x₀ để được h.',
           'Bên trong sin có @k nhân x. Thế tâm vào x rồi mới tính sin, cos của @t.',
         );
         row(
@@ -435,6 +435,12 @@
           'Mỗi lần nhân thêm @k vì đạo hàm phần trong là @k. Dãy hệ số về độ lớn là @k, @b, @d, @e.',
           'Nhớ vòng sin → cos → âm sin → âm cos → sin. Khi đạo hàm âm cos thì hai dấu trừ thành cộng.',
         );
+        book.steps.at(-1).paperForm = [
+          T`\begin{aligned}
+          f'(x)&=@k\cos(@k x),&f''(x)&=-@b\sin(@k x),\\
+          f'''(x)&=-@d\cos(@k x),&f^{(4)}(x)&=@e\sin(@k x).
+          \end{aligned}`,
+        ];
         deriv.forEach((v, j) => val('v' + j, v, 'Giá trị đạo hàm cấp ' + j + ' tại tâm'));
         row(
           'Thế tâm vào từng dòng',
@@ -453,9 +459,9 @@
           'Chia cho giai thừa',
           'Khai triển tại tâm đã cho,',
           [
-            T`T_4=f(a)+f'(a)h+\frac{f''(a)}{2!}h^2+\frac{f'''(a)}{3!}h^3+\frac{f^{(4)}(a)}{4!}h^4`,
-            T`T_4=@v0+(@v1)h+\frac{@v2}{2}h^2+\frac{@v3}{6}h^3+\frac{@v4}{24}h^4`,
-            T`f(x)=${poly}+o(h^4),\quad h\to 0`,
+            T`f(x)=f(x_0)+\frac{f'(x_0)}{1!}h+\frac{f''(x_0)}{2!}h^2+\frac{f'''(x_0)}{3!}h^3+\frac{f^{(4)}(x_0)}{4!}h^4+R_4(x)`,
+            T`f(x)=@v0+\frac{@v1}{1!}h+\frac{@v2}{2!}h^2+\frac{@v3}{3!}h^3+\frac{@v4}{4!}h^4+R_4(x)`,
+            T`f(x)=${poly}+R_4(x)`,
           ],
           'Mẫu số cố định lần lượt là 2, 2 × 3 = 6, 6 × 4 = 24. Không chia tất cả cho 4.',
           deriv
@@ -464,9 +470,9 @@
                 ? T`Bậc ${j} cho $\frac{${v}}{${[1, 1, 2, 6, 24][j]}}=${frac(v, [1, 1, 2, 6, 24][j])}$.`
                 : '',
             )
-            .join(' ') + ' Phần o nhỏ dùng khi viết khai triển. Nếu chỉ hỏi đa thức thì dừng ở T.',
+            .join(' ') + ' R₄(x) là phần dư trong công thức Taylor bậc 4 của bài giảng.',
         );
-        book.answer = T`$f(x)=${poly}+o(h^4)$ với $h=${r ? 'x-@a' : 'x'}$ khi $x\to @a$.`;
+        book.answer = T`$f(x)=${poly}+R_4(x)$ với $h=${r ? 'x-@a' : 'x'}$ khi $x\to @a$.`;
       } else if (kind === 2) {
         const [a, point] = { 2: [1, 1.12], 6: [2, 2.06], 9: [3, 3.18], 13: [4, 3.88] }[i],
           b = 8 - a,
@@ -485,17 +491,18 @@
         row(
           'Đổi căn thành lũy thừa',
           'Đặt',
-          [T`u=x+@b,\quad f=u^{1/3},\quad u'=1`, T`u(@a)=@a+@b=8,\quad h=x-@a`],
-          'Cộng tâm @a với số @b trong căn để được 8. Căn bậc ba của 8 là 2.',
+          [T`u=x+@b,\quad f=u^{1/3},\quad u'=1`, T`x_0=@a,\quad h=x-x_0=x-@a,\quad u(x_0)=@a+@b=8`],
+          'Tâm x₀ = @a lấy từ đề. Thế vào u = x + @b được 8, rồi lấy căn bậc ba được 2.',
           'Số cần xấp xỉ @x chưa dùng khi tính đạo hàm tại tâm.',
         );
         row(
           'Đạo hàm và thế tâm',
           'Ta có',
           [
-            T`f'=\frac13 u^{-2/3},\quad f'(@a)=\frac13\cdot 8^{-2/3}=\frac{1}{3\cdot2^2}=\frac1{12}`,
-            T`f''=\frac13\left(-\frac23\right)u^{-5/3},\quad f''(@a)=-\frac29\cdot 8^{-5/3}=-\frac{2}{9\cdot 2^5}=-\frac1{144}`,
-            T`f'''=-\frac29\left(-\frac53\right)u^{-8/3},\quad f'''(@a)=\frac{10}{27}\cdot 8^{-8/3}=\frac{10}{27\cdot 2^8}=\frac{5}{3456}`,
+            T`f(x_0)=\sqrt[3]{8}=2`,
+            T`f'(x)=\frac13 u^{-2/3},\quad f'(@a)=\frac13\cdot 8^{-2/3}=\frac{1}{3\cdot2^2}=\frac1{12}`,
+            T`f''(x)=-\frac29 u^{-5/3},\quad f''(@a)=-\frac29\cdot 8^{-5/3}=-\frac{2}{9\cdot 2^5}=-\frac1{144}`,
+            T`f'''(x)=\frac{10}{27}u^{-8/3},\quad f'''(@a)=\frac{10}{27}\cdot 8^{-8/3}=\frac{10}{27\cdot 2^8}=\frac{5}{3456}`,
           ],
           'Hạ số mũ xuống nhân rồi trừ 1 để lấy mũ mới. Cứ mỗi lần trừ 1, tử số của mũ giảm 3.',
           'Thay u bằng 8. Mũ âm chuyển xuống mẫu và lấy căn bậc ba trước, nên cơ số ở mẫu là 2.',
@@ -504,16 +511,17 @@
           'Lập đa thức rồi thay độ lệch',
           'Theo công thức Taylor,',
           [
-            T`T_3(h)=2+\frac{h}{12}-\frac{h^2}{144\cdot2}+\frac{5h^3}{3456\cdot6}
+            T`f(x)=f(x_0)+\frac{f'(x_0)}{1!}h+\frac{f''(x_0)}{2!}h^2+\frac{f'''(x_0)}{3!}h^3+R_3(x)`,
+            T`T_3(x)=2+\frac{1/12}{1!}h+\frac{-1/144}{2!}h^2+\frac{5/3456}{3!}h^3
             =2+\frac{h}{12}-\frac{h^2}{288}+\frac{5h^3}{20736}`,
-            T`f(x)=T_3(h)+o(h^3),\quad h\to0`,
+            T`f(x)=T_3(x)+R_3(x)`,
             T`h=@x-@a=@h`,
-            T`f(@x)\approx2+\frac{@h}{12}-\frac{(@h)^2}{288}+\frac{5(@h)^3}{20736}\approx ${approx}`,
+            T`f(@x)\approx T_3(@x)=2+\frac{@h}{12}-\frac{(@h)^2}{288}+\frac{5(@h)^3}{20736}\approx ${approx}`,
           ],
           'Hệ số bậc hai chia thêm 2!, bậc ba chia thêm 3!. Nhân 144 với 2, nhân 3456 với 6.',
           'Thay @h ở cả ba vị trí. Đặt ngoặc trước khi nâng lũy thừa, đặc biệt khi điểm nằm bên trái tâm.',
         );
-        book.answer = T`$T_3=2+\frac h{12}-\frac{h^2}{288}+\frac{5h^3}{20736}$ với $h=x-@a$. $f(@x)\approx ${approx}$.`;
+        book.answer = T`$f(x)=2+\frac h{12}-\frac{h^2}{288}+\frac{5h^3}{20736}+R_3(x)$ với $h=x-@a$. $f(@x)\approx ${approx}$.`;
       } else {
         const [k, m, t] = { 3: [2, 2025, 1.03], 7: [3, 2026, 1.0003], 10: [4, 50, 1.004], 14: [2, 100, 0.998] }[i],
           coefficient = k * k * m * (m - 1) / 2,
@@ -526,15 +534,15 @@
         val('b', m - 1, 'Số mũ sau đạo hàm một lần');
         set(
           'Maclaurin · lũy thừa lớn',
-          T`Cho $y=(@k x+1)^{@m}$. Tìm đa thức Maclaurin bậc hai tại 0. Dùng đa thức đó tính gần đúng $(@t)^{@m}$.`,
+          T`Cho $f(x)=(@k x+1)^{@m}$. Tìm đa thức Maclaurin bậc hai tại 0. Dùng đa thức đó tính gần đúng $(@t)^{@m}$.`,
           rule,
           'Đề yêu cầu giá trị theo đa thức bậc hai. Với mũ lớn, hãy bấm trực tiếp lũy thừa để xem sai số trước khi kết luận về độ chính xác.',
         );
         row(
           'Lấy đạo hàm tại 0',
-          'Đặt u là biểu thức trong ngoặc.',
+          'Maclaurin là khai triển Taylor tại tâm 0 theo đề. Đặt',
           [
-            T`u=@k x+1,\quad u'=@k,\quad u(0)=@k\cdot0+1=1,\quad f(0)=1^{@m}=1`,
+            T`x_0=0,\quad u=@k x+1,\quad u'=@k,\quad u(0)=@k\cdot0+1=1,\quad f(0)=1^{@m}=1`,
             T`f'=@k\cdot @m u^{@b},\quad f'(0)=@k\cdot @m\cdot1^{@b}=${k * m}`,
             T`f''=@k^2\cdot @m\cdot @b u^{${m - 2}},\quad f''(0)=@k^2\cdot @m\cdot @b\cdot1^{${m-2}}=${k * k * m * (m - 1)}`,
           ],
@@ -545,7 +553,8 @@
           'Tìm x trước khi thế',
           'Từ công thức Maclaurin,',
           [
-            T`T_2(x)=1+${k * m}x+\frac{${k * k * m * (m - 1)}}{2!}x^2=1+${k * m}x+${coefficient}x^2`,
+            T`f(x)=T_2(x)+R_2(x),\quad T_2(x)=f(x_0)+\frac{f'(x_0)}{1!}x+\frac{f''(x_0)}{2!}x^2\quad(x_0=0)`,
+            T`T_2(x)=1+\frac{${k * m}}{1!}x+\frac{${k * k * m * (m - 1)}}{2!}x^2=1+${k * m}x+${coefficient}x^2`,
             T`@k x+1=@t\Rightarrow x=\frac{@t-1}{@k}=@x`,
             T`T_2(@x)=1+${k * m}(@x)+${coefficient}(@x)^2=${dec(v)}`,
           ],
@@ -1540,6 +1549,17 @@
         diagram(line(2),note(0))+diagram(line(3),'Đặt cả cụm '+math(tex(T`@a e^{-@k P}`))+' làm nhân tử chung.');
     if(name.startsWith('Tối đa hóa'))
       return diagram(line(0),given+' '+note(0))+diagram(line(2),note(1));
+    if(name.startsWith('Thế tâm'))
+      return pair(line(0),line(1),from('Tìm đúng góc')+' Lấy góc đã tính khi thế tâm vào sin.',
+        from('Tính đủ bốn')+' Dùng cùng góc cho cos. '+note(0));
+    if(name.startsWith('Chia cho giai'))
+      return pair(line(1),line(2),from('Thế tâm')+' Thay cả bộ giá trị đạo hàm vào từng tử số.',note(1));
+    if(name.startsWith('Lập đa thức'))
+      return pair(line(1),line(-1),from('Đạo hàm và')+' Lấy các đạo hàm tại tâm, rồi chia cho giai thừa.',
+        given+' Lấy điểm cần tính trừ tâm, thay cả độ lệch vào đa thức đã rút gọn.');
+    if(name.startsWith('Tìm x trước'))
+      return pair(line(1),line(-1),from('Lấy đạo hàm')+' Thế các giá trị tại tâm 0 để lập đa thức.',
+        given+' Tìm x từ cơ số đề yêu cầu, rồi dùng giá trị đó trong đa thức.');
     if(name.startsWith('Xét dấu'))
       return pair(tex(T`TR'(P)=0\iff P=@z`),tex(T`TR(@z)=@a\cdot @z\cdot e^{-@k\cdot @z}=\frac{@a\cdot @z}{e}`),
         previous+' Ghi nghiệm ở hàng P, đặt 0 ngay dưới.', 'Thế nghiệm vào cả hai chữ P của TR. Điền ở đỉnh.');
@@ -1693,7 +1713,7 @@
         const heading = para(lead, false);
         const law = inkRuleFor(name);
         // Keep the source lines intact for the arrows. Some already start with the rule.
-        const inlineRule = /^(Đạo hàm của hàm cầu|Lập doanh thu|Tối đa hóa doanh thu|Đổi phần|Chia cho giai|Thặng dư|Đọc hệ số để lập|Chia cho định)/.test(name);
+        const inlineRule = /^(Đạo hàm của hàm cầu|Lập doanh thu|Tối đa hóa doanh thu|Đổi phần|Chia cho giai|Lập đa thức|Tìm x trước|Thặng dư|Đọc hệ số để lập|Chia cho định)/.test(name);
         const paperLines = paperForm ?? (law && !inlineRule ? [law, ...form] : form);
         const formulas = paperLines.map(t => '<div class="eq tapMath">'+math(mark(t,false),true)+'</div>').join('');
         const diagrams = guideDiagram(e,j,mark,text);
@@ -1753,7 +1773,7 @@
         T`TR'=Q_D+PQ_D',\qquad TR'=0\iff\varepsilon_{yx}=-1\ (Q_D>0)`,
       ],
       [
-        T`T_4(x)=f(a)+f'(a)h+\frac{f''(a)}{2!}h^2+\frac{f'''(a)}{3!}h^3+\frac{f^{(4)}(a)}{4!}h^4`,
+        T`f(x)=\sum_{j=0}^{n}\frac{f^{(j)}(x_0)}{j!}(x-x_0)^j+R_n(x)`,
         e.vals.s ? T`(\sin u)'=u'\cos u,\quad(\cos u)'=-u'\sin u` : T`(u^\alpha)'=\alpha u^{\alpha-1}u'`,
       ],
       [
