@@ -295,7 +295,7 @@
               [
                 T`\eta(P)=Q'(P)\frac P{Q(P)}=\frac{-@m e^{-@k P}P}{@a e^{-@k P}}`,
                 T`\eta(P)=-\frac{@m}{@a}P=-@k P`,
-                T`\eta(@p)=(-@m e^{-@k\cdot @p})\frac{@p}{@a e^{-@k\cdot @p}}=-@k\cdot @p=@v`,
+                T`\eta(@p)=-@k\cdot @p=@v`,
               ],
               'Khử hai hàm mũ giống nhau. Chia @m cho @a thu lại @k.',
               T`Thay giá @p vào P. Tại mức này, giá tăng 1% thì lượng cầu giảm xấp xỉ ${number(-el, 5)}%.`,
@@ -340,7 +340,10 @@
           row(
             'Đối chiếu hệ số co giãn',
             'Từ đạo hàm vừa tính,',
-            T`\eta(@p)=\frac{-@m e^{-@k\cdot @p}}{@a e^{-@k\cdot @p}}\cdot @p=-@k\cdot @p=@v`,
+            [
+              T`\eta(P)=Q_D'(P)\frac{P}{Q_D(P)}=-@k P`,
+              T`\eta(@p)=-@k\cdot @p=@v`,
+            ],
             'Khử cùng một hàm mũ ở tử và mẫu. Kết quả là tỷ số phần trăm thay đổi, khác với số sản phẩm ở ý đầu.',
           );
         const demandTitle = rate ? 'Ước lượng mức giảm của lượng cầu' : 'Tính hệ số co giãn và nêu ý nghĩa';
@@ -437,11 +440,11 @@
           'Thế tâm vào từng dòng',
           'Suy ra',
           [
-            T`f(@a)=\sin(@k\cdot @a)=@v0`,
-            T`f'(@a)=@k\cos(@k\cdot @a)=@k\cdot (${cs})=@v1`,
-            T`f''(@a)=-@b\sin(@k\cdot @a)=-@b\cdot (${sn})=@v2`,
-            T`f'''(@a)=-@d\cos(@k\cdot @a)=-@d\cdot (${cs})=@v3`,
-            T`f^{(4)}(@a)=@e\sin(@k\cdot @a)=@e\cdot (${sn})=@v4`,
+            T`f(@a)=\sin(@t)=@v0`,
+            T`f'(@a)=@k\cos(@t)=@k\cdot (${cs})=@v1`,
+            T`f''(@a)=-@b\sin(@t)=-@b\cdot (${sn})=@v2`,
+            T`f'''(@a)=-@d\cos(@t)=-@d\cdot (${cs})=@v3`,
+            T`f^{(4)}(@a)=@e\sin(@t)=@e\cdot (${sn})=@v4`,
           ],
           'Các dòng bậc 0, 2, 4 dùng sin là @s. Dòng 1 và 3 dùng cos là @c.',
           'Giữ dấu của hệ số trước hàm khi nhân. Hạng có giá trị 0 chỉ bỏ ở bước rút gọn.',
@@ -501,7 +504,9 @@
           'Lập đa thức rồi thay độ lệch',
           'Theo công thức Taylor,',
           [
-            T`f(x)=2+\frac{h}{12}-\frac{h^2}{144\cdot2}+\frac{5h^3}{3456\cdot6}+o(h^3)`,
+            T`T_3(h)=2+\frac{h}{12}-\frac{h^2}{144\cdot2}+\frac{5h^3}{3456\cdot6}
+            =2+\frac{h}{12}-\frac{h^2}{288}+\frac{5h^3}{20736}`,
+            T`f(x)=T_3(h)+o(h^3),\quad h\to0`,
             T`h=@x-@a=@h`,
             T`f(@x)\approx2+\frac{@h}{12}-\frac{(@h)^2}{288}+\frac{5(@h)^3}{20736}\approx ${approx}`,
           ],
@@ -511,8 +516,9 @@
         book.answer = T`$T_3=2+\frac h{12}-\frac{h^2}{288}+\frac{5h^3}{20736}$ với $h=x-@a$. $f(@x)\approx ${approx}$.`;
       } else {
         const [k, m, t] = { 3: [2, 2025, 1.03], 7: [3, 2026, 1.0003], 10: [4, 50, 1.004], 14: [2, 100, 0.998] }[i],
+          coefficient = k * k * m * (m - 1) / 2,
           x = +((t - 1) / k).toFixed(10),
-          v = 1 + k * m * x + (k * k * m * (m - 1) * x * x) / 2;
+          v = 1 + k * m * x + coefficient * x * x;
         val('k', k, 'Hệ số x');
         val('m', m, 'Số mũ ban đầu');
         val('t', dec(t), 'Cơ số cần xấp xỉ');
@@ -539,14 +545,14 @@
           'Tìm x trước khi thế',
           'Từ công thức Maclaurin,',
           [
-            T`T_2=1+${k * m}x+\frac{${k * k * m * (m - 1)}}2x^2`,
+            T`T_2(x)=1+${k * m}x+\frac{${k * k * m * (m - 1)}}{2!}x^2=1+${k * m}x+${coefficient}x^2`,
             T`@k x+1=@t\Rightarrow x=\frac{@t-1}{@k}=@x`,
-            T`T_2(@x)=1+${k * m}(@x)+${(k * k * m * (m - 1)) / 2}(@x)^2=${dec(v)}`,
+            T`T_2(@x)=1+${k * m}(@x)+${coefficient}(@x)^2=${dec(v)}`,
           ],
           'Điểm cần thế là @x vì phải làm cho cả ngoặc bằng @t. Không lấy @t làm x.',
           T`Đối chiếu máy, giá trị thật xấp xỉ $${t ** m > 1e7 ? dec(t ** m / 1e25, 5) + '\\cdot10^{25}' : dec(t ** m, 7)}$. ${i === 3 ? 'Đề gốc này cho sai lệch rất lớn. Không viết dấu bằng giữa lũy thừa và kết quả đa thức.' : 'Chênh lệch do bỏ các hạng từ bậc 3 trở đi.'}`,
         );
-        book.answer = T`$T_2(x)=1+${k * m}x+${(k * k * m * (m - 1)) / 2}x^2$. Theo đa thức bậc hai, giá trị nhận được là $${dec(v)}$.`;
+        book.answer = T`$T_2(x)=1+${k * m}x+${coefficient}x^2$. Theo đa thức bậc hai, giá trị nhận được là $${dec(v)}$.`;
       }
     }
 
@@ -738,7 +744,7 @@
           T`v_1^Tv_2=@x1\cdot @x2+@y1\cdot (@y2)=0`,
           T`\|v_1\|=\sqrt{@x1^2+@y1^2}=\sqrt{@l},\quad \|v_2\|=\sqrt{@x2^2+(@y2)^2}=\sqrt{@l}`,
           T`e_1=\frac1{\sqrt{@l}}${vec("@x1","@y1")},\quad e_2=\frac1{\sqrt{@l}}${vec("@x2","@y2")}`,
-          T`P=\left(\frac{v_1}{\|v_1\|},\frac{v_2}{\|v_2\|}\right)=\frac1{\sqrt{@l}}${V}`,
+          T`P=(e_1\ e_2)=\frac1{\sqrt{@l}}${V}`,
           T`P^TAP=D=${D}`,
         ],
         'Nhân hai tọa độ trên với nhau, cộng tích hai tọa độ dưới. Kết quả 0 kiểm tra hai cột vuông góc.',
@@ -767,7 +773,7 @@
           row(
             'Định thức của lũy thừa',
             'Áp dụng tính chất định thức,',
-            [T`\det A=@u\cdot (@v)=@t`, T`\det(A^{@n})=(\det A)^{@n}=(@t)^{@n}`],
+            [T`\det A=\lambda_1\lambda_2=@u\cdot (@v)=@t`, T`\det(A^{@n})=(\det A)^{@n}=(@t)^{@n}`],
             'Lấy tích hai trị riêng trước. Sau đó nâng cả tích lên mũ @n. Không tính trực tiếp từng số khổng lồ.',
           );
       }
@@ -1079,7 +1085,7 @@
           row(
             'Tính lượng hàng ' + (j + 1),
             'Thay giá vào hàm cung ban đầu.',
-            T`Q_${j + 1}=${sub}=${val('q' + j, quant[j], 'Lượng cân bằng thứ ' + (j + 1))}`,
+            T`Q_${j + 1}=Q_{S_${j + 1}}(${P.join(',')})=${sub}=${val('q' + j, quant[j], 'Lượng cân bằng thứ ' + (j + 1))}`,
             T`Đọc lại $Q_{S_${j + 1}}=${coeff(S[j], 's', j)}$. Chỉ thế các giá có mặt trong dòng.`,
             T`Thử ở cầu $${coeff(D[j], 'd', j)}$ phải được $${quant[j]}$.`,
           );
@@ -1195,8 +1201,7 @@
             T`=\int_0^{@q}[@p-(${S})]\,dQ`,
             T`=\int_0^{@q}(@m-@a Q^2-${b === 4 ? '' : '@b'}Q)\,dQ`,
             T`=\left[@m Q-${frac(a, 12)}Q^3-${frac(b, 8)}Q^2\right]_0^{@q}`,
-            T`=\left(@m\cdot @q-${frac(a,12)}\cdot(@q)^3-${frac(b,8)}\cdot(@q)^2\right)-\left(@m\cdot0-${frac(a,12)}\cdot0^3-${frac(b,8)}\cdot0^2\right)`,
-            T`=@m\cdot @q-${frac(a, 12)}\cdot ${q ** 3}-${frac(b, 8)}\cdot ${q * q}-0=@u`,
+            T`=\left(@m\cdot @q-${frac(a,12)}\cdot(@q)^3-${frac(b,8)}\cdot(@q)^2\right)-0=@u`,
           ],
           'Cận trên @q là lượng. Đặt giá @p trước dấu trừ. Mở ngoặc phải đổi dấu tất cả hạng của cung. Phần hằng còn @p trừ @c bằng @m.',
           T`Tăng số mũ thêm 1 rồi chia cho số mũ mới. $@a\div3=${frac(a, 12)}$, $${b === 4 ? '1' : '@b'}\div2=${frac(b, 8)}$.`,
@@ -1210,8 +1215,7 @@
             T`CS=\int_0^{Q_0}(D(Q)-P_0)\,dQ`,
             T`=\int_0^{@q}(${D}-@p)\,dQ=\int_0^{@q}(@w-${d === 4 ? '' : '@d'}Q^2)\,dQ`,
             T`=\left[@w Q-${frac(d, 12)}Q^3\right]_0^{@q}`,
-            T`=\left(@w\cdot @q-${frac(d,12)}\cdot(@q)^3\right)-\left(@w\cdot0-${frac(d,12)}\cdot0^3\right)`,
-            T`=@w\cdot @q-${frac(d, 12)}\cdot ${q ** 3}-0=@v`,
+            T`=\left(@w\cdot @q-${frac(d,12)}\cdot(@q)^3\right)-0=@v`,
           ],
           'Đường cầu nằm trên nên viết cầu trước. Lấy @h trừ @p còn @w.',
           T`Chia hệ số ${d === 4 ? '1' : '@d'} cho 3 để được $${frac(d, 12)}$. Thay @q vào Q và trừ giá trị ở 0.`,
@@ -1332,6 +1336,7 @@
           T`I_t=\frac{1-${E('t')}${C('t')}}{@a}-\frac{@b}{@a}\left(-\frac{${E('t')}${S('t')}}{@a}+\frac{@b}{@a}I_t\right)`,
           T`@a^2 I_t=@a-@a ${E('t')}${C('t')}+@b ${E('t')}${S('t')}-@b^2 I_t`,
           T`(@a^2+@b^2)I_t=@a+${E('t')}(@b ${S('t')}-@a ${C('t')})`,
+          T`@a^2+@b^2=@s,\quad @s I_t=@a+${E('t')}(@b ${S('t')}-@a ${C('t')})`,
         ],
         'Thay cả biểu thức J vào trong ngoặc. Nhân hai vế với bình phương @a để khử mẫu.',
         'Âm nhân âm cho hạng sin dương. Chuyển hạng có I ở cuối sang trái thì cộng thêm bình phương @b.',
@@ -1341,8 +1346,10 @@
         'Vì sin và cos bị chặn, ta có',
         [
           T`|${E('t')}(@b ${S('t')}-@a ${C('t')})|\le (${a + b})${E('t')}\longrightarrow 0`,
-          T`@a^2+@b^2=${a * a}+${b * b}=@s`,
-          T`I=${k === 1 ? '' : '@k\\cdot '}\frac{@a}{@s}${k === 1 && a === 1 ? '' : '=@r'}`,
+          T`\lim_{t\to+\infty}I_t=\frac{@a}{@s}`,
+          ...(k === 1
+            ? [T`I=\lim_{t\to+\infty}I_t=@r`]
+            : [T`I=@k\lim_{t\to+\infty}I_t=@k\cdot\frac{@a}{@s}=@r`]),
         ],
         'Giá trị tuyệt đối của sin và cos không vượt 1. Nhân với hàm mũ giảm về 0 thì cả cụm về 0.',
         'Vế phải chỉ còn @a. Chia cho tổng @s' +
