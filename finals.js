@@ -1398,8 +1398,7 @@
     const width=formula.scrollWidth;
     if(!sheet.classList.contains("liveInk")&&width>eq.clientWidth+1 && parseFloat(getComputedStyle(eq).fontSize)>11)eq.style.fontSize=(parseFloat(getComputedStyle(eq).fontSize)*(eq.clientWidth-12)/width)+'px';
     const digits=formula.querySelectorAll('[data-jump]');
-    if(sheet.classList.contains('liveInk')){
-      const sheetRect=sheet.getBoundingClientRect();
+    if(sheet.classList.contains('liveInk') && !sheet.classList.contains('demandInk')){
       const sorted=[...sheet.querySelectorAll('[data-pin]')].sort((a,b)=>digits[a.dataset.pin].getBoundingClientRect().left-digits[b.dataset.pin].getBoundingClientRect().left);
       sorted.forEach((label,i)=>{const side=sheet.querySelector(i%2?'.south':'.north');if(side!==label.parentElement)side.append(label);label.style.order=i;});
     }
@@ -1511,7 +1510,15 @@
     const rule=T`\varepsilon_{yx}=Q_D'(P_0)\frac{P_0}{Q_D(P_0)},\qquad TR(P)=P\cdot Q_D(P)`;
     const q=`<p>Cho biết hàm cầu theo giá P của một loại sản phẩm cho bởi</p><div class="eq">${m('Q=D(P)=')}<span id="demandGiven">${m(demand)}</span></div><p>a) Tính hệ số co giãn của cầu theo giá tại <span id="priceGiven">${m('P=16')}</span> và nêu ý nghĩa.</p><p>b) Tìm mức giá bán để có được doanh thu lớn nhất.</p>`;
     const link=(id,label)=>`<button type="button" class="demandLink" data-demand="${id}">${label} ↗</button>`;
-    const arrow=(formula,caption)=>`<div class="demandArrow"><div>${m(formula)}</div><svg width="24" height="34" aria-hidden="true"><path d="M12 1V31M5 23L12 31L19 23" fill="none" stroke="#245ccc" stroke-width="2"/></svg><div>${caption}</div></div>`;
+    function groupInk(formula, captions) {
+      const mark = (tex) => traceTerm('demand-group', tex);
+      const rendered = traceMath(formula(mark), true).replaceAll('data-trace="demand-group"', 'data-jump="demand-group"');
+      const labels = (side, indices) => `<div class="inkLabels ${side}">${indices.map((i) =>
+        `<div data-pin="${i}">${captions[i]}</div>`,
+      ).join('')}</div>`;
+      return `<div class="inkScroll"><div class="inkSheet liveInk demandInk">${labels('north', captions.length > 1 ? [0] : [])}<div class="inkFormula"><div class="eq">${rendered}</div></div>${labels('south', captions.length > 1 ? [1] : [0])}<svg class="inkLines" aria-hidden="true"></svg></div></div>`;
+    }
+    const arrow = (formula, caption) => groupInk((mark) => mark(formula), [caption]);
     const extra=(title,body)=>`<details class="fwhy"><summary>${title} · không cần chép</summary>${body}</details>`;
     const calc=(formula)=>`<div class="eq demandCalc">${math(formula,true)}</div>`;
     const rows=[];
@@ -1543,7 +1550,11 @@
       calc(T`Q_D'(16)=-125e^{-0{,}125\cdot16}=-125e^{-2}`)+
       '<p>Lấy '+m(T`Q_D(P)=1000e^{-0{,}125P}`)+' từ '+link('demandGiven','đề bài')+'. Thế 16 vào P trong số mũ, rồi đưa kết quả vào mẫu số.</p>'+
       calc(T`Q_D(16)=1000e^{-0{,}125\cdot16}=1000e^{-2}`)+
-      calc(T`\varepsilon_{yx}=(-125e^{-2})\cdot\frac{16}{1000e^{-2}}=\frac{-125\cdot16}{1000}=-2`)+
+      groupInk((mark) => T`\varepsilon_{yx}=(${mark('-125e^{-2}')})\cdot\frac{16}{${mark('1000e^{-2}')}}`, [
+        'Cả cụm '+m(T`Q_D'(16)`)+' đặt trước phân số. '+link('dSlope','Đạo hàm ở bước 1'),
+        'Cả cụm '+m(T`Q_D(16)`)+' đặt ở mẫu số. '+link('demandGiven','Hàm cầu trong đề'),
+      ])+
+      calc(T`\varepsilon_{yx}=\frac{-125\cdot16}{1000}=-2`)+
       '<p>Rút gọn cùng thừa số '+m('e^{-2}')+' ở tử và mẫu. Dấu âm ghi “giảm”, độ lớn 2 ứng với 2% khi giá tăng 1%.</p>');
     step('b) Tìm mức giá cần xét',[
       'Hàm doanh thu là',
@@ -1561,7 +1572,10 @@
       \end{aligned}`]
     ],arrow(T`TR(P)=P\cdot Q_D(P)`,'Giữ P là giá cần tìm. Thay '+m(T`Q_D(P)=1000e^{-0{,}125P}`)+' từ '+link('demandGiven','đề bài')+' vào ngay sau dấu nhân.')+
       '<ol><li><b>Dòng đạo hàm đầu tiên.</b> Trong '+m(T`(uv)'=u'v+uv'`)+', thừa số thứ nhất là '+m('P')+', thừa số thứ hai là cả cụm '+m(demand)+'. Dấu phẩy đặt lên P ở tích đầu và đặt ngoài ngoặc hàm cầu ở tích sau.'+
-      calc(T`\underbrace{P'\cdot(1000e^{-0{,}125P})}_{u'v}+\underbrace{P\cdot(1000e^{-0{,}125P})'}_{uv'}`)+'</li>'+
+      groupInk((mark) => T`TR'(P)=${mark(T`P'\cdot(1000e^{-0{,}125P})`)}+${mark(T`P\cdot(1000e^{-0{,}125P})'`)}`, [
+        m(T`u'v`)+'. Đạo hàm P, giữ nguyên hàm cầu.',
+        m(T`uv'`)+'. Giữ P, đạo hàm cả hàm cầu. '+link('dSlope','Bước 1'),
+      ])+'</li>'+
       '<li><b>Dòng thế đạo hàm.</b> Trong tích đầu, thay '+m("P'")+' bằng 1, nên còn '+m(demand)+'. Trong tích sau, giữ P và thay phần có dấu phẩy bằng phép tính đã làm ở '+link('dSlope','bước 1')+'. Dùng dòng trước khi nhân 1000 với −0,125.'+
       calc(T`(1000e^{-0{,}125P})'=1000(-0{,}125)e^{-0{,}125P}`)+'</li>'+
       '<li><b>Dòng đặt nhân tử chung.</b> Bóc nguyên cụm '+m(demand)+' ở cả hai hạng tử. Hạng đầu còn 1. Hạng sau còn '+m(T`P\cdot(-0{,}125)=-0{,}125P`)+'. Hai phần đó đi vào ngoặc '+m(T`(1-0{,}125P)`)+'.</li>'+
@@ -1573,17 +1587,17 @@
       'Vậy doanh thu lớn nhất khi giá bán '+m('P=8')+'.'
     ],'<ol><li><b>Hàng P.</b> Kẻ bảng như bên trái. Ghi '+m(T`0,\ 8,\ +\infty`)+'. Số 8 lấy từ '+link('dEight',"TR′(P) = 0 ở bước 3")+'.</li>'+
       '<li><b>Hàng TR′.</b> MENU → Tính toán. Thế 7 và 9 vào chữ P trong '+m(T`1-0{,}125P`)+' ở '+link('dPrime','dòng đạo hàm')+'. Chọn 7 vì nằm giữa 0 và 8, chọn 9 vì lớn hơn 8.'+
-      calc(T`\begin{aligned}
-      1-0{,}125\cdot7&=0{,}125 &&\Rightarrow +\ \text{bên trái 8},\\
-      1-0{,}125\cdot9&=-0{,}125 &&\Rightarrow -\ \text{bên phải 8}.
-      \end{aligned}`)+
+      groupInk((mark) => T`\begin{aligned}
+      ${mark(T`1-0{,}125\cdot7=0{,}125`)}\\
+      ${mark(T`1-0{,}125\cdot9=-0{,}125`)}
+      \end{aligned}`, ['Kết quả dương. Điền + bên trái 8.', 'Kết quả âm. Điền − bên phải 8.'])+
       'Ghi 0 ngay dưới 8 vì '+m(T`TR'(8)=0`)+'.</li>'+
       '<li><b>Hàng TR.</b> Dưới dấu + vẽ ↗, dưới dấu − vẽ ↘. Thế cả hai chữ P trong '+m(T`TR(P)=1000Pe^{-0{,}125P}`)+' từ '+link('dTR','bước 3')+'.'+
-      calc(T`\begin{aligned}
-      TR(0)&=1000\cdot0\cdot e^{-0{,}125\cdot0}=0,\\
-      TR(8)&=1000\cdot8\cdot e^{-0{,}125\cdot8}=8000e^{-1}=\frac{8000}{e}.
-      \end{aligned}`)+
-      'Điền kết quả ngay dưới 0 và 8. Ô cuối bên phải ghi 0.</li></ol>'+
+      groupInk((mark) => T`\begin{aligned}
+      TR(0)&=1000\cdot0\cdot e^{-0{,}125\cdot0}=${mark('0')},\\
+      TR(8)&=1000\cdot8\cdot e^{-0{,}125\cdot8}=8000e^{-1}=${mark(T`\frac{8000}{e}`)}.
+      \end{aligned}`, ['Điền dưới cột P = 0.', 'Điền dưới cột P = 8. '+link('dEight','Nghiệm ở bước 3')])+
+      'Ô cuối bên phải ghi 0.</li></ol>'+
       extra('Đối chiếu bài giảng','Chương 2, Ví dụ 14 dùng chỉ số yx cho hệ số co giãn. Dạng 2, dòng 792 viết TR = P · Q theo sản lượng. Bài này cho cầu theo giá nên viết TR theo P.'));
     return {q,steps:rows.join(''),rule,result:'<p>a) '+m(T`\varepsilon_{yx}=-2`)+'. Tại giá 16, giá tăng 1% thì cầu giảm khoảng 2%.</p><p>b) Giá bán tối ưu là '+m('P=8')+'.</p>',check:'<p>1 ÷ 0.125 = 8. Thay lại vào 1 − 0.125 × 8 được 0.</p>'};
   }
