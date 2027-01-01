@@ -600,4 +600,6 @@ body.finalMode #fback,
 .demandArrow{text-align:center;background:#f4f8ff;padding:16px;border-radius:12px;margin:0 0 14px;overflow:auto}
 .demandArrow>div:first-child{color:#163e92;font-size:1.12em}
 .demandArrow svg{display:block;margin:6px auto}
+.demandCalc{overflow-x:auto}
+.demandCalc .katex-display{margin:0}
 .explain .demandLink{color:#963900;background:#fff4df;border:1px solid #efbe78;padding:3px 7px;border-radius:6px;font-weight:600;cursor:pointer}

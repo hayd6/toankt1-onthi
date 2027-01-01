@@ -1513,6 +1513,7 @@
     const link=(id,label)=>`<button type="button" class="demandLink" data-demand="${id}">${label} ↗</button>`;
     const arrow=(formula,caption)=>`<div class="demandArrow"><div>${m(formula)}</div><svg width="24" height="34" aria-hidden="true"><path d="M12 1V31M5 23L12 31L19 23" fill="none" stroke="#245ccc" stroke-width="2"/></svg><div>${caption}</div></div>`;
     const extra=(title,body)=>`<details class="fwhy"><summary>${title} · không cần chép</summary>${body}</details>`;
+    const calc=(formula)=>`<div class="eq demandCalc">${math(formula,true)}</div>`;
     const rows=[];
     function step(title,lines,help){
       const j=rows.length;
@@ -1521,35 +1522,71 @@
     }
     step('a) Đạo hàm của hàm cầu',[
       'Ký hiệu '+m('Q_D(P)=D(P)')+'. Ta có',
-      ['dSlope',T`Q_D'(P)=\left(1000e^{-0{,}125P}\right)'`],
-      [null,T`=1000(-0{,}125)e^{-0{,}125P}=-125e^{-0{,}125P}.`]
-    ],arrow(T`\left(1000e^{-0{,}125P}\right)'`,'Lấy đạo hàm theo P của cả '+link('demandGiven','hàm cầu trong đề')+'.')+
-      '<p>Áp dụng '+m(T`(e^u)^\prime=u^\prime e^u`)+'. Giữ 1000 bên ngoài. Lấy đạo hàm số mũ '+m('u=-0{,}125P')+' được '+m("u'=-0{,}125")+'. Nhân 1000 với −0,125 được −125. Chép lại nguyên phần mũ.</p>');
+      [null,T`Q_D'(P)=\left(1000e^{-0{,}125P}\right)'`],
+      [null,T`=1000(-0{,}125)e^{-0{,}125P}`],
+      ['dSlope',T`Q_D'(P)=-125e^{-0{,}125P}.`]
+    ],arrow(T`Q_D(P)=1000e^{-0{,}125P}`,'Từ '+link('demandGiven','hàm cầu trong đề')+', lấy đạo hàm cả cụm '+m(demand)+' theo P.')+
+      calc(T`(Ce^u)'=Cu'e^u\qquad (C\text{ là hằng số})`)+
+      calc(T`C=1000,\qquad u=-0{,}125P,\qquad u'=-0{,}125`)+
+      calc(T`Q_D'(P)=1000\underbrace{(-0{,}125)}_{u'}\underbrace{e^{-0{,}125P}}_{e^u}=-125e^{-0{,}125P}`));
     step('Hệ số co giãn và ý nghĩa',[
       'Hệ số co giãn tại mức giá '+m('P_0=16')+' là',
       [null,T`\varepsilon_{yx}=Q_D'(P_0)\frac{P_0}{Q_D(P_0)}`],
       [null,T`=Q_D'(16)\frac{16}{Q_D(16)}`],
       [null,T`=(-125e^{-2})\frac{16}{1000e^{-2}}=-2.`],
       'Vậy tại mức giá 16, nếu giá tăng 1% thì lượng cầu giảm khoảng 2%.'
-    ],arrow(T`Q_D'(16)\frac{16}{Q_D(16)}`,'Thay '+link('priceGiven','giá 16 ở ý a')+' vào cả ba vị trí của '+m('P_0')+'.')+
-      '<ul><li>Ở đây y là lượng cầu, x là giá. Có dấu phẩy trên Q thì dùng '+link('dSlope','đạo hàm bước 1')+', không có thì dùng '+link('demandGiven','hàm đề cho')+'.</li><li>Cả hai số mũ đều là −0,125 × 16 = −2. Khử '+m('e^{-2}')+' ở tử và mẫu.</li><li>Bấm (−) 125 × 16 ÷ 1000 = được −2. Dấu âm ghi “giảm”, số 2 ghi “2%”.</li></ul>');
+    ],arrow(T`\varepsilon_{yx}=Q_D'(P_0)\frac{P_0}{Q_D(P_0)}`,'Thế '+link('priceGiven','giá 16 ở ý a')+' vào cả ba vị trí của '+m('P_0')+'.')+
+      calc(T`\varepsilon_{yx}=Q_D'(16)\cdot\frac{16}{Q_D(16)}`)+
+      '<p>Lấy '+m(T`Q_D'(P)=-125e^{-0{,}125P}`)+' từ '+link('dSlope','kết quả bước 1')+'. Thế 16 vào P trong số mũ, rồi đưa kết quả vào chỗ '+m(T`Q_D'(16)`)+' ở trước phân số.</p>'+
+      calc(T`Q_D'(16)=-125e^{-0{,}125\cdot16}=-125e^{-2}`)+
+      '<p>Lấy '+m(T`Q_D(P)=1000e^{-0{,}125P}`)+' từ '+link('demandGiven','đề bài')+'. Thế 16 vào P trong số mũ, rồi đưa kết quả vào mẫu số.</p>'+
+      calc(T`Q_D(16)=1000e^{-0{,}125\cdot16}=1000e^{-2}`)+
+      calc(T`\varepsilon_{yx}=(-125e^{-2})\cdot\frac{16}{1000e^{-2}}=\frac{-125\cdot16}{1000}=-2`)+
+      '<p>Rút gọn cùng thừa số '+m('e^{-2}')+' ở tử và mẫu. Dấu âm ghi “giảm”, độ lớn 2 ứng với 2% khi giá tăng 1%.</p>');
     step('b) Tìm mức giá cần xét',[
       'Hàm doanh thu là',
-      ['dTR',T`TR(P)=P\cdot Q_D(P)=1000Pe^{-0{,}125P},\quad P\ge0.`],
-      'Ta có',
+      ['dTR',T`TR(P)=P\cdot Q_D(P)=P\cdot1000e^{-0{,}125P}=1000Pe^{-0{,}125P},\quad P\ge0.`],
+      'Áp dụng công thức '+m(T`(uv)'=u'v+uv'`)+', ta có',
+      [null,T`TR'(P)=1000\bigl(P'(e^{-0{,}125P})+P(e^{-0{,}125P})'\bigr)`],
       [null,T`TR^\prime(P)=1000(e^{-0{,}125P}-0{,}125Pe^{-0{,}125P})`],
       ['dPrime',T`=1000e^{-0{,}125P}(1-0{,}125P).`],
       [null,T`TR^\prime(P)=0\iff 1-0{,}125P=0`],
       ['dEight',T`\iff P=\frac{1}{0{,}125}=8.`]
-    ],arrow(T`P\cdot 1000e^{-0{,}125P}`,'Nhân giá P với '+link('demandGiven','cả hàm cầu')+'. Ý b hỏi giá nào nên để P là ẩn, không thay 16.')+
-      '<p>Dùng '+m(T`(uv)'=u'v+uv'`)+'. Giữ 1000 ngoài ngoặc. Đạo hàm P được 1, giữ nguyên hàm mũ. Sau dấu cộng, giữ P rồi nhân với đạo hàm hàm mũ ở bước 1.</p><p>Đặt phần chung '+m('1000e^{-0{,}125P}')+' ra ngoài. Phần này luôn dương nên chỉ cho ngoặc còn lại bằng 0. Chuyển vế được 0,125P = 1. Bấm 1 ÷ 0.125 = được 8.</p>');
+    ],arrow(T`TR(P)=P\cdot Q_D(P)`,'Giữ P là giá cần tìm. Thay '+m(T`Q_D(P)=1000e^{-0{,}125P}`)+' từ '+link('demandGiven','đề bài')+' vào ngay sau dấu nhân.')+
+      calc(T`TR(P)=P\cdot(1000e^{-0{,}125P})=1000(P\cdot e^{-0{,}125P})`)+
+      '<p>Giữ 1000 ngoài đạo hàm của tích. Viết hai thừa số theo mẫu sau.</p>'+
+      calc(T`(uv)'=u'v+uv',\quad u=P,\quad v=e^{-0{,}125P}`)+
+      calc(T`u'=1,\qquad v'=(-0{,}125)e^{-0{,}125P}`)+
+      '<p>Thế lần lượt '+m(T`u',v`)+' vào tích đầu và '+m(T`u,v'`)+' vào tích sau dấu cộng.</p>'+
+      calc(T`TR'(P)=1000\bigl(1\cdot e^{-0{,}125P}+P\cdot(-0{,}125)e^{-0{,}125P}\bigr)`)+
+      calc(T`=1000(e^{-0{,}125P}-0{,}125Pe^{-0{,}125P})=1000e^{-0{,}125P}(1-0{,}125P)`)+
+      '<p>Hai hạng tử đều có '+m(T`e^{-0{,}125P}`)+'. Sau khi đưa cụm này ra ngoài, trong ngoặc còn 1 và −0,125P. Thừa số '+m(T`1000e^{-0{,}125P}`)+' luôn dương, nên chỉ giải ngoặc bằng 0.</p>'+
+      calc(T`1-0{,}125P=0\iff 0{,}125P=1\iff P=\frac{1}{0{,}125}=8`));
     step('Bảng biến thiên',[
+      'Vì '+m(T`1000e^{-0{,}125P}>0`)+', dấu của '+m(T`TR'(P)`)+' là dấu của '+m(T`1-0{,}125P`)+'.',
+      [null,T`1-0{,}125\cdot7=0{,}125>0,\qquad 1-0{,}125\cdot9=-0{,}125<0.`],
       'Bảng biến thiên của hàm doanh thu',
       ['dTable',T`\begin{array}{c|ccccc}P&0&&8&&+\infty\\\hline TR^\prime&&+&0&-&\\\hline TR&0&\nearrow&\dfrac{8000}{e}&\searrow&0\end{array}`],
       'Vậy doanh thu lớn nhất khi giá bán '+m('P=8')+'.'
-    ],arrow(T`TR(8)=1000\cdot8\cdot e^{-0{,}125\cdot8}`,'Lấy '+link('dTR','hàm doanh thu')+', giữ 1000 từ đề, thay cả hai chữ P bằng '+link('dEight','nghiệm 8')+'.')+
-      '<p>1000 × 8 = 8000. Số mũ bằng −1 nên '+m(T`e^{-1}=\frac1e`)+'. Điền '+m(T`\frac{8000}{e}`)+' ở hàng TR ngay dưới 8. Đề hỏi giá nên kết luận bằng số 8 ở hàng P.</p>'+
-      extra('Cách bấm máy và điền từng ô','<ol><li>Hàng P bắt đầu từ 0 vì giá không âm. Đề không giới hạn giá trên. Ghi 8 ở giữa và '+m(T`+\infty`)+' bên phải.</li><li>Hàng đạo hàm ghi 0 dưới 8. Vào MENU → Tính toán. Chỉ bấm '+link('dPrime','ngoặc quyết định dấu')+'.</li><li>Trái 8 chọn 8 − 1 = 7 vì 0 &lt; 7 &lt; 8. Bấm 1 − 0.125 × 7 = được 0,125. Ghi + bên trái, vẽ ↗ ở hàng dưới.</li><li>Phải 8 chọn 8 + 1 = 9. Bấm 1 − 0.125 × 9 = được −0,125. Ghi − bên phải, vẽ ↘. Nếu hai mốc sát nhau, cộng chúng rồi chia 2 để lấy điểm giữa.</li><li>Ô trái thay P = 0 vào TR được 1000 × 0 × 1 = 0. Ô phải dùng mẫu '+m(T`\lim_{P\to+\infty}Pe^{-aP}=0`)+' với a = 0,125 &gt; 0. Ghi 0.</li></ol>')+
+    ],arrow(T`TR'(P)=1000e^{-0{,}125P}(1-0{,}125P)`,'Chép '+link('dPrime','kết quả đạo hàm bước 3')+'. Để điền dấu, thay số thử vào chữ P trong cụm '+m(T`1-0{,}125P`)+'.')+
+      '<p>Ghi 0, '+link('dEight','nghiệm 8')+' và '+m(T`+\infty`)+' trên hàng P. Hai khoảng cần thử là '+m(T`(0,8)`)+' và '+m(T`(8,+\infty)`)+'.</p>'+
+      '<ol><li>Chọn 7 vì '+m(T`0<7<8`)+'. Thay P bằng 7 trong ngoặc.'+
+      calc(T`1-0{,}125P\ \longrightarrow\ 1-0{,}125\cdot7=0{,}125>0`)+
+      'Điền + giữa 0 và 8 ở hàng '+m(T`TR'`)+'. Hàng TR cùng khoảng vẽ ↗.</li>'+
+      '<li>Thay P bằng 8 tại mốc vừa tìm.'+calc(T`1-0{,}125\cdot8=0`)+
+      'Điền 0 ngay dưới 8 ở hàng '+m(T`TR'`)+'.</li>'+
+      '<li>Chọn 9 vì '+m(T`9>8`)+'. Thay P bằng 9 trong cùng ngoặc.'+
+      calc(T`1-0{,}125P\ \longrightarrow\ 1-0{,}125\cdot9=-0{,}125<0`)+
+      'Điền − giữa 8 và '+m(T`+\infty`)+' ở hàng '+m(T`TR'`)+'. Hàng TR cùng khoảng vẽ ↘.</li></ol>'+
+      arrow(T`TR(P)=1000Pe^{-0{,}125P}`,'Lấy '+link('dTR','hàm doanh thu ở bước 3')+' để điền giá trị vào hàng TR.')+
+      '<p>Thay P bằng 0 ở cả ngoài và trong số mũ. Ghi 0 ở ô đầu.</p>'+
+      calc(T`TR(0)=1000\cdot0\cdot e^{-0{,}125\cdot0}=1000\cdot0\cdot1=0`)+
+      '<p>Thay cả hai chữ P bằng '+link('dEight','giá 8 từ phương trình đạo hàm')+'. Hệ số 1000 và số −0,125 giữ nguyên từ hàm cầu.</p>'+
+      calc(T`TR(8)=1000\cdot8\cdot e^{-0{,}125\cdot8}=8000e^{-1}=\frac{8000}{e}`)+
+      '<p>Điền phân số ngay dưới 8 ở hàng TR. Ô cuối ghi 0 theo giới hạn sau.</p>'+
+      calc(T`\lim_{P\to+\infty}TR(P)=\lim_{P\to+\infty}\frac{1000P}{e^{0{,}125P}}=0`)+
+      '<p>Hai mũi tên gặp nhau ở cột P = 8. Đề hỏi mức giá nên kết luận P = 8.</p>'+
+      extra('Bấm máy và chọn số thử khi đổi đề','<p>Vào MENU → Tính toán. Nhập 1 − 0.125 × 7 rồi bấm =. Thay 7 bằng 9 và bấm = lần nữa. Kết quả lần lượt là 0,125 và −0,125 để điền dấu + và −.</p><p>Nếu đề có nhiều mốc, sắp xếp chúng và thử một số trong từng khoảng. Với khoảng có hai đầu hữu hạn, lấy trung bình hai đầu. Với khoảng sang vô cực bên phải, lấy đầu trái cộng 1.</p>')+
       extra('Đối chiếu bài giảng','Chương 2, Ví dụ 14 dùng chỉ số yx cho hệ số co giãn. Dạng 2, dòng 792 viết TR = P · Q theo sản lượng. Bài này cho cầu theo giá nên viết TR theo P.'));
     return {q,steps:rows.join(''),rule,result:'<p>a) '+m(T`\varepsilon_{yx}=-2`)+'. Tại giá 16, giá tăng 1% thì cầu giảm khoảng 2%.</p><p>b) Giá bán tối ưu là '+m('P=8')+'.</p>',check:'<p>1 ÷ 0.125 = 8. Thay lại vào 1 − 0.125 × 8 được 0.</p>'};
   }
