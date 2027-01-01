@@ -1568,11 +1568,11 @@
       '<li><b>Dòng tìm P.</b> Chép '+link('dPrime','dòng vừa đặt nhân tử chung')+' vào phương trình '+m(T`TR'(P)=0`)+'. Chia hai vế cho '+m(demand)+' vì cụm này luôn dương. Chuyển −0,125P sang vế phải rồi chia 0,125.'+
       calc(T`1-0{,}125P=0\iff 1=0{,}125P\iff P=\frac{1}{0{,}125}=8`)+'</li></ol>');
     step('Bảng biến thiên',[
-      'Vì '+m(T`1000e^{-0{,}125P}>0`)+', dấu của '+m(T`TR'(P)`)+' là dấu của '+m(T`1-0{,}125P`)+'.',
       'Bảng biến thiên của hàm doanh thu',
       ['dTable',T`\begin{array}{c|ccccc}P&0&&8&&+\infty\\\hline TR^\prime&&+&0&-&\\\hline TR&0&\nearrow&\dfrac{8000}{e}&\searrow&0\end{array}`],
       'Vậy doanh thu lớn nhất khi giá bán '+m('P=8')+'.'
     ],arrow(T`TR'(P)=1000e^{-0{,}125P}(1-0{,}125P)`,'Chép '+link('dPrime','kết quả đạo hàm bước 3')+'. Để điền dấu, thay số thử vào chữ P trong cụm '+m(T`1-0{,}125P`)+'.')+
+      extra('Vì sao chỉ bấm phần trong ngoặc','Vì '+m(T`1000e^{-0{,}125P}>0`)+', dấu của '+m(T`TR'(P)`)+' là dấu của '+m(T`1-0{,}125P`)+'.')+
       '<p>Ghi 0, '+link('dEight','nghiệm 8')+' và '+m(T`+\infty`)+' trên hàng P. Hai khoảng cần thử là '+m(T`(0,8)`)+' và '+m(T`(8,+\infty)`)+'.</p>'+
       '<ol><li>Chọn 7 vì '+m(T`0<7<8`)+'. Thay P bằng 7 trong ngoặc.'+
       calc(T`1-0{,}125P\ \longrightarrow\ 1-0{,}125\cdot7=0{,}125>0`)+
