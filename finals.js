@@ -1936,6 +1936,19 @@
   function listPage(items, title) {
     return `<a href="#bang">← Bảng dạng thi</a><h1>${title}</h1>${items.map((e) => `<a class="fbox fitem" href="${slug(e.g, e.rank)}"><b>Câu ${e.g} · Bài ${e.rank} ${hasItem(e) ? '✓' : ''}</b><div><strong>${e.title}</strong><small>${e.why}</small></div>${badge(e)}</a>`).join('') || '<p>Nhấn “Lưu bài” trong một lời giải để ôn lại tại đây.</p>'}`;
   }
+  function taylorReadingGuide() {
+    const m = (tex) => math(tex);
+    return `<details class="fwhy" open>
+      <summary>Cách nhận dạng đề Taylor và chọn số để thế</summary>
+      <p>Đọc hai chỗ trước. Sau chữ “tại” là tâm ${m('x_0')}. Sau chữ “bậc” hoặc “cấp” là số lần đạo hàm cần tính. Maclaurin có tâm ${m('x_0=0')}.</p>
+      <ul class="studyList">
+        <li><b>Chỉ hỏi khai triển tại một tâm.</b> Thế tâm vào các đạo hàm để lấy hệ số. Giữ ${m('x-x_0')} trong kết quả. <a href="#de-2-1">Xem bài sin</a>.</li>
+        <li><b>Đề hỏi trực tiếp ${m('f(1{,}12)')}.</b> Số trong ngoặc chính là ${m('x=1{,}12')}. Với tâm ${m('x_0=1')}, thay cả cụm ${m('x-x_0')} bằng ${m('1{,}12-1=0{,}12')} trong đa thức. <a href="#de-2-4">Xem bài căn bậc ba</a>.</li>
+        <li><b>Đề cho một biểu thức cần tính.</b> Tìm ${m('x')} để hàm ${m('f(x)')} có đúng biểu thức đó. Với ${m(T`f(x)=(2x+1)^{2025}`)} và số cần tính ${m(T`(1{,}03)^{2025}`)}, giữ cùng số mũ và cho hai cơ số bằng nhau. Giải ${m('2x+1=1{,}03')} được ${m('x=0{,}015')}, rồi thế số này vào đa thức. <a href="#de-2-5">Xem bài Maclaurin lũy thừa</a>.</li>
+      </ul>
+      <p><b>Tự kiểm trước khi bấm máy.</b> Thế số ${m('x')} vừa chọn vào <em>hàm gốc</em>. Hàm phải cho đúng biểu thức đề yêu cầu. Sau đó mới thế số ấy vào <em>đa thức</em> để tính gần đúng.</p>
+    </details>`;
+  }
   function page(e) {
     const { g, rank: k, group: t } = e,
       w = work(e);
@@ -1946,6 +1959,7 @@
  <div class="fsrc">${e.real ? 'Nguồn' : 'Dựa trên'} · ${srcLink(e.ref)} ${k === 1 ? ' · ' + number(t.pts, 1) + ' điểm' : ''}</div>
  <div class="problem tracedProblem" id="question-source">${w.q}</div>
  <div class="fnote"><b>Nhận biết.</b> ${w.rule?'Ý a dùng giá 16. Ý b tìm giá bán nên giữ P là ẩn.':t.tip}</div>
+ ${g === 2 ? taylorReadingGuide() : ''}
  <details class="fwhy"><summary>${k <= 5 ? 'Vì sao xếp ưu tiên ' + k + '?' : 'Căn cứ chọn bài'} </summary><p>${e.why}</p>${k === 1 ? '' : sourcePanel(g)}</details>
  <div class="fline"><button class="fbtn" data-do="solve">Xem lời giải từng bước</button><button class="foutline" data-do="answer">Đáp án nhanh</button></div>
  <div class="result" id="fans" hidden>${w.result}</div>
