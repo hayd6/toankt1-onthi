@@ -165,7 +165,7 @@
           'Giải ngược ra giá',
           'Theo yêu cầu của đề,',
           [
-            T`\eta=@t\iff ${String(div - 1)}\cdot @b${pow}=@a-@b${pow}`,
+            T`\eta=@t\iff \frac{(${D})P}{${f}}=@t\iff ${String(div - 1)}\cdot @b${pow}=@a-@b${pow}`,
             T`@d\cdot @b${pow}=@a\Rightarrow P=${sol}${symbol ? '' : Number.isInteger(opt) ? '=' + opt : '\\approx ' + dec(opt, 4)}`,
           ],
           'Nhân chéo hai mẫu rồi đổi dấu hai vế. Chuyển hạng âm chứa giá sang trái thành cộng.',
@@ -248,7 +248,7 @@
               'Dùng vi phân tại mức giá ban đầu.',
               [
                 T`\Delta P=@p\cdot\frac{@r}{100}=@h`,
-                T`\Delta Q\approx Q'(@p)\Delta P=-@m e^{-@k\cdot @p}\cdot @h`,
+                T`\Delta Q\approx Q'(@p)\Delta P=Q'(@p)\cdot @h=-@m e^{-@k\cdot @p}\cdot @h`,
                 T`\Delta Q\approx ${dec((-a * k * Math.exp(el) * p * rate) / 100, 4)}`,
               ],
               '@p là giá cũ. Nhân giá cũ với @r rồi chia 100 để ra phần tăng @h.',
@@ -261,7 +261,7 @@
               [
                 T`\eta(P)=Q'(P)\frac P{Q(P)}=\frac{-@m e^{-@k P}P}{@a e^{-@k P}}`,
                 T`\eta(P)=-\frac{@m}{@a}P=-@k P`,
-                T`\eta(@p)=-@k\cdot @p=@v`,
+                T`\eta(@p)=(-@m e^{-@k\cdot @p})\frac{@p}{@a e^{-@k\cdot @p}}=-@k\cdot @p=@v`,
               ],
               'Khử hai hàm mũ giống nhau. Chia @m cho @a thu lại @k.',
               T`Thay giá @p vào P. Tại mức này, giá tăng 1% thì lượng cầu giảm xấp xỉ ${number(-el, 5)}%.`,
@@ -387,9 +387,11 @@
           'Thế tâm vào từng dòng',
           'Suy ra',
           [
-            T`f(a)=@v0,\quad f'(a)=@k\cdot (${cs})=@v1`,
-            T`f''(a)=-@b\cdot (${sn})=@v2`,
-            T`f'''(a)=-@d\cdot (${cs})=@v3,\quad f^{(4)}(a)=@e\cdot (${sn})=@v4`,
+            T`f(@a)=\sin(@k\cdot @a)=@v0`,
+            T`f'(@a)=@k\cos(@k\cdot @a)=@k\cdot (${cs})=@v1`,
+            T`f''(@a)=-@b\sin(@k\cdot @a)=-@b\cdot (${sn})=@v2`,
+            T`f'''(@a)=-@d\cos(@k\cdot @a)=-@d\cdot (${cs})=@v3`,
+            T`f^{(4)}(@a)=@e\sin(@k\cdot @a)=@e\cdot (${sn})=@v4`,
           ],
           'Các dòng bậc 0, 2, 4 dùng sin là @s. Dòng 1 và 3 dùng cos là @c.',
           'Giữ dấu của hệ số trước hàm khi nhân. Hạng có giá trị 0 chỉ bỏ ở bước rút gọn.',
@@ -438,9 +440,9 @@
           'Đạo hàm và thế tâm',
           'Ta có',
           [
-            T`f'=\frac13 u^{-2/3},\quad f'(@a)=\frac{1}{3\cdot2^2}=\frac1{12}`,
-            T`f''=\frac13\left(-\frac23\right)u^{-5/3},\quad f''(@a)=-\frac{2}{9\cdot 2^5}=-\frac1{144}`,
-            T`f'''=-\frac29\left(-\frac53\right)u^{-8/3},\quad f'''(@a)=\frac{10}{27\cdot 2^8}=\frac{5}{3456}`,
+            T`f'=\frac13 u^{-2/3},\quad f'(@a)=\frac13\cdot 8^{-2/3}=\frac{1}{3\cdot2^2}=\frac1{12}`,
+            T`f''=\frac13\left(-\frac23\right)u^{-5/3},\quad f''(@a)=-\frac29\cdot 8^{-5/3}=-\frac{2}{9\cdot 2^5}=-\frac1{144}`,
+            T`f'''=-\frac29\left(-\frac53\right)u^{-8/3},\quad f'''(@a)=\frac{10}{27}\cdot 8^{-8/3}=\frac{10}{27\cdot 2^8}=\frac{5}{3456}`,
           ],
           'Hạ số mũ xuống nhân rồi trừ 1 để lấy mũ mới. Cứ mỗi lần trừ 1, tử số của mũ giảm 3.',
           'Thay u bằng 8. Mũ âm chuyển xuống mẫu và lấy căn bậc ba trước, nên cơ số ở mẫu là 2.',
@@ -476,9 +478,9 @@
           'Lấy đạo hàm tại 0',
           'Đặt u là biểu thức trong ngoặc.',
           [
-            T`u=@k x+1,\quad u'=@k,\quad u(0)=1,\quad f(0)=1`,
-            T`f'=@k\cdot @m u^{@b},\quad f'(0)=${k * m}`,
-            T`f''=@k^2\cdot @m\cdot @b u^{${m - 2}},\quad f''(0)=${k * k * m * (m - 1)}`,
+            T`u=@k x+1,\quad u'=@k,\quad u(0)=@k\cdot0+1=1,\quad f(0)=1^{@m}=1`,
+            T`f'=@k\cdot @m u^{@b},\quad f'(0)=@k\cdot @m\cdot1^{@b}=${k * m}`,
+            T`f''=@k^2\cdot @m\cdot @b u^{${m - 2}},\quad f''(0)=@k^2\cdot @m\cdot @b\cdot1^{${m-2}}=${k * k * m * (m - 1)}`,
           ],
           'Lần đầu hạ @m, nhân @k do hàm trong. Lần sau hạ @b và nhân thêm @k.',
           'Thế 0 thì ngoặc bằng 1. Mọi lũy thừa của 1 vẫn là 1.',
@@ -685,6 +687,7 @@
         [
           T`v_1^Tv_2=@x1\cdot @x2+@y1\cdot (@y2)=0`,
           T`\|v_1\|=\sqrt{@x1^2+@y1^2}=\sqrt{@l},\quad \|v_2\|=\sqrt{@x2^2+(@y2)^2}=\sqrt{@l}`,
+          T`e_1=\frac1{\sqrt{@l}}${vec("@x1","@y1")},\quad e_2=\frac1{\sqrt{@l}}${vec("@x2","@y2")}`,
           T`P=\left(\frac{v_1}{\|v_1\|},\frac{v_2}{\|v_2\|}\right)=\frac1{\sqrt{@l}}${V}`,
           T`P^TAP=D=${D}`,
         ],
@@ -894,7 +897,11 @@
         row(
           'Ghép cung và cầu hàng ' + (j + 1),
           T`Đặt $Q_{S_${j + 1}}=Q_{D_${j + 1}}$.`,
-          [coeff(S[j], 's', j) + '=' + coeff(D[j], 'd', j), T`\iff ${linear(rows[j], names)}`],
+          [
+            coeff(S[j], 's', j) + '=' + coeff(D[j], 'd', j),
+            T`\iff ${names.map((name,k) => T`(${S[j][k]}-(${D[j][k]}))${name}`).join('+')}=${D[j][3]}-(${S[j][3]})`,
+            T`\iff ${linear(rows[j], names)}`,
+          ],
           'Giữ thứ tự ba giá. Thiếu giá nào ghi 0, chữ đứng một mình có hệ số 1, dấu trừ trước chữ là −1.',
           'Bên trái lấy hệ số cung trừ hệ số cầu. ' + terms.slice(0, 3).join(', ') + '.',
           'Bên phải làm ngược lại, lấy hằng số cầu trừ hằng số cung. ' + terms[3] + '.',
@@ -1114,7 +1121,7 @@
         'Tính biệt thức và xét hai nghiệm.',
         [
           T`\Delta=@t^2-4\cdot @l\cdot(-@r)=${disc},\quad\sqrt{\Delta}=@s`,
-          T`Q=\frac{-@t\pm @s}{2\cdot @l}\Rightarrow Q=@q\ \text{hoặc}\ Q=${frac(-b - s, 2 * l)}`,
+          T`Q=\frac{-@t\pm\sqrt{ @t^2-4\cdot @l\cdot(-@r)}}{2\cdot @l}=\frac{-@t\pm @s}{2\cdot @l}\Rightarrow Q=@q\ \text{hoặc}\ Q=${frac(-b - s, 2 * l)}`,
         ],
         'Hệ số trước Q² là @l, trước Q là @t, hằng số là âm @r. Khi nhân hai dấu trừ, tích thành dương.',
         T`Dấu cộng cho $${s - b}\div ${2 * l}=@q$. Dấu trừ cho lượng âm nên loại.`,
@@ -1137,6 +1144,7 @@
             T`=\int_0^{@q}[@p-(${S})]\,dQ`,
             T`=\int_0^{@q}(@m-@a Q^2-${b === 4 ? '' : '@b'}Q)\,dQ`,
             T`=\left[@m Q-${frac(a, 12)}Q^3-${frac(b, 8)}Q^2\right]_0^{@q}`,
+            T`=\left(@m\cdot @q-${frac(a,12)}\cdot(@q)^3-${frac(b,8)}\cdot(@q)^2\right)-\left(@m\cdot0-${frac(a,12)}\cdot0^3-${frac(b,8)}\cdot0^2\right)`,
             T`=@m\cdot @q-${frac(a, 12)}\cdot ${q ** 3}-${frac(b, 8)}\cdot ${q * q}-0=@u`,
           ],
           'Cận trên @q là lượng. Đặt giá @p trước dấu trừ. Mở ngoặc phải đổi dấu tất cả hạng của cung. Phần hằng còn @p trừ @c bằng @m.',
@@ -1151,6 +1159,7 @@
             T`CS=\int_0^{Q_0}(D(Q)-P_0)\,dQ`,
             T`=\int_0^{@q}(${D}-@p)\,dQ=\int_0^{@q}(@w-${d === 4 ? '' : '@d'}Q^2)\,dQ`,
             T`=\left[@w Q-${frac(d, 12)}Q^3\right]_0^{@q}`,
+            T`=\left(@w\cdot @q-${frac(d,12)}\cdot(@q)^3\right)-\left(@w\cdot0-${frac(d,12)}\cdot0^3\right)`,
             T`=@w\cdot @q-${frac(d, 12)}\cdot ${q ** 3}-0=@v`,
           ],
           'Đường cầu nằm trên nên viết cầu trước. Lấy @h trừ @p còn @w.',
@@ -1246,6 +1255,7 @@
           T`u=${C('x')},\quad du=-@b ${S('x')}\,dx`,
           T`dv=${E('x')}\,dx,\quad v=-\frac{1}{@a}${E('x')}`,
           T`I_t=\left[-\frac{${E('x')}${C('x')}}{@a}\right]_0^t-\frac{@b}{@a}J_t`,
+          T`I_t=-\frac{${E('t')}${C('t')}}{@a}+\frac{e^{-@a\cdot0}\cos(@b\cdot0)}{@a}-\frac{@b}{@a}J_t`,
           T`I_t=\frac{1-${E('t')}${C('t')}}{@a}-\frac{@b}{@a}J_t`,
         ],
         'Nhất log, nhì đa, tam lượng, tứ mũ. Lượng giác đứng trước mũ nên chọn cos làm u. Đạo hàm cos có dấu trừ, nhân thêm @b.',
@@ -1258,6 +1268,7 @@
         [
           T`u=${S('x')},\quad du=@b ${C('x')}\,dx,\quad v=-\frac{${E('x')}}{@a}`,
           T`J_t=\left[-\frac{${E('x')}${S('x')}}{@a}\right]_0^t+\frac{@b}{@a}I_t`,
+          T`J_t=-\frac{${E('t')}${S('t')}}{@a}+\frac{e^{-@a\cdot0}\sin(@b\cdot0)}{@a}+\frac{@b}{@a}I_t`,
           T`J_t=-\frac{${E('t')}${S('t')}}{@a}+\frac{@b}{@a}I_t`,
         ],
         'Đạo hàm sin cho cos dương. Nhân v âm rồi trừ đi nên trước I là dấu cộng.',
@@ -1479,7 +1490,7 @@
     if(name.startsWith('Tính lượng'))
       return diagram(line(0),given+' '+note(0)+' Thế bộ giá từ '+(stepOf('Chia cho định') ? from('Chia cho định') : from('Thế ngược tìm giá 1'))+'.');
     if(name.startsWith('Chuẩn hóa'))
-      return pair(line(1),line(2),from('Tìm vectơ riêng thứ 1')+' và '+from('Tìm vectơ riêng thứ 2')+' Bình phương hai tọa độ từng vectơ, cộng rồi lấy căn.',
+      return pair(line(1),line(3),from('Tìm vectơ riêng thứ 1')+' và '+from('Tìm vectơ riêng thứ 2')+' Bình phương hai tọa độ từng vectơ, cộng rồi lấy căn.',
         'Chia từng cột cho độ dài vừa tính. Giữ thứ tự cột khi điền trị riêng vào D.');
     if(name.startsWith('Thặng dư'))
       return pair(line(1),line(-1),from('Tìm giá tương')+' Đặt lượng ở cận trên. '+note(0),
@@ -1528,21 +1539,21 @@
       [null,T`\begin{aligned}\varepsilon_{yx}
       &=Q_D'(P_0)\frac{P_0}{Q_D(P_0)}
       =Q_D'(16)\frac{16}{Q_D(16)}\\
-      &=(-125e^{-2})\frac{16}{1000e^{-2}}
+      &=(-125e^{-0{,}125\cdot16})\frac{16}{1000e^{-0{,}125\cdot16}}\\
       =\frac{-125\cdot16}{1000}=-2.\end{aligned}`],
       'Vậy tại mức giá 16, nếu giá tăng 1% thì lượng cầu giảm khoảng 2%.'
     ],arrow(T`\varepsilon_{yx}=Q_D'(P_0)\frac{P_0}{Q_D(P_0)}`,'Thế '+link('priceGiven','giá 16 ở ý a')+' vào cả ba vị trí của '+m('P_0')+'.')+
       calc(T`\varepsilon_{yx}=Q_D'(16)\cdot\frac{16}{Q_D(16)}`)+
       '<p>Lấy '+m(T`Q_D'(P)=-125e^{-0{,}125P}`)+' từ '+link('dSlope','kết quả bước 1')+'. Thế 16 vào P trong số mũ, rồi đưa kết quả vào chỗ '+m(T`Q_D'(16)`)+' ở trước phân số.</p>'+
-      calc(T`Q_D'(16)=-125e^{-0{,}125\cdot16}=-125e^{-2}`)+
+      calc(T`Q_D'(16)=-125e^{-0{,}125\cdot16}`)+
       '<p>Lấy '+m(T`Q_D(P)=1000e^{-0{,}125P}`)+' từ '+link('demandGiven','đề bài')+'. Thế 16 vào P trong số mũ, rồi đưa kết quả vào mẫu số.</p>'+
-      calc(T`Q_D(16)=1000e^{-0{,}125\cdot16}=1000e^{-2}`)+
-      groupInk((mark) => T`\varepsilon_{yx}=(${mark('-125e^{-2}')})\cdot\frac{16}{${mark('1000e^{-2}')}}`, [
+      calc(T`Q_D(16)=1000e^{-0{,}125\cdot16}`)+
+      groupInk((mark) => T`\varepsilon_{yx}=(${mark(T`-125e^{-0{,}125\cdot16}`)})\cdot\frac{16}{${mark(T`1000e^{-0{,}125\cdot16}`)}}`, [
         'Cả cụm '+m(T`Q_D'(16)`)+' đặt trước phân số. '+link('dSlope','Đạo hàm ở bước 1'),
         'Cả cụm '+m(T`Q_D(16)`)+' đặt ở mẫu số. '+link('demandGiven','Hàm cầu trong đề'),
       ])+
       calc(T`\varepsilon_{yx}=\frac{-125\cdot16}{1000}=-2`)+
-      '<p>Rút gọn cùng thừa số '+m('e^{-2}')+' ở tử và mẫu. Dấu âm ghi “giảm”, độ lớn 2 ứng với 2% khi giá tăng 1%.</p>');
+      '<p>Rút gọn cùng thừa số '+m(T`e^{-0{,}125\cdot16}`)+' ở tử và mẫu. Dấu âm ghi “giảm”, độ lớn 2 ứng với 2% khi giá tăng 1%.</p>');
     step('b) Tìm mức giá cần xét',[
       'Hàm doanh thu là',
       ['dTR',T`TR(P)=P\cdot Q_D(P)=P\cdot(1000e^{-0{,}125P}),\quad P\ge0.`],
