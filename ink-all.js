@@ -103,12 +103,12 @@ function inkCoach(e, j, diagrams, ns) {
       calc = [2, 3, 4]
         .map(
           (m) =>
-            `Bậc ${m} · ${v('v' + m)} ÷ ${[0, 1, 2, 6, 24][m]} = ${num(v('v' + m) / [0, 1, 2, 6, 24][m])}. Ghi trước h mũ ${m}.`,
+            `Bậc ${m} · ${v('v' + m)} ÷ ${[0, 1, 2, 6, 24][m]} = ${num(v('v' + m) / [0, 1, 2, 6, 24][m])}. Ghi trước (x − x₀) mũ ${m}.`,
         )
         .join('<br>');
     if (value('x') && j === e.steps.length - 1)
       calc = value('h')
-        ? `${v('x')} − ${v('a')} = ${num(v('h'))}. Điền cùng kết quả vào cả ba hạng có h.`
+        ? `${v('x')} − ${v('a')} = ${num(v('h'))}. Dùng kết quả này cho cả ba cụm (x − x₀) khi bấm máy.`
         : `( ${v('t')} − 1 ) ÷ ${v('k')} = ${num(v('x'))}. Thay vào x và x².`;
   }
   if (e.g === 3) {

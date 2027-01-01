@@ -489,6 +489,8 @@
         val('b', b, 'Số cộng trong căn');
         val('x', dec(point), 'Điểm cần tính');
         val('h', dec(h), 'Độ lệch');
+        const offset = T`\left(x-@a\right)`;
+        const atPoint = T`\left(@x-@a\right)`;
         const approx = fix(2 + h / 12 - (h * h) / 288 + (5 * h ** 3) / 20736);
         set(
           'Căn bậc ba · gần đúng',
@@ -499,7 +501,7 @@
         row(
           'Đổi căn thành lũy thừa',
           'Đặt',
-          [T`u=x+@b,\quad f=u^{1/3},\quad u'=1`, T`x_0=@a,\quad h=x-x_0=x-@a,\quad u(x_0)=@a+@b=8`],
+          [T`x_0=@a,\quad u=x+@b,\quad f=u^{1/3},\quad u'=1`, T`u(x_0)=@a+@b=8`],
           'Tâm x₀ = @a lấy từ đề. Thế vào u = x + @b được 8, rồi lấy căn bậc ba được 2.',
           'Số cần xấp xỉ @x chưa dùng khi tính đạo hàm tại tâm.',
         );
@@ -519,17 +521,19 @@
           'Lập đa thức rồi thay độ lệch',
           'Theo công thức Taylor,',
           [
-            T`f(x)=f(x_0)+\frac{f'(x_0)}{1!}h+\frac{f''(x_0)}{2!}h^2+\frac{f'''(x_0)}{3!}h^3+R_3(x)`,
-            T`T_3(x)=2+\frac{1/12}{1!}h+\frac{-1/144}{2!}h^2+\frac{5/3456}{3!}h^3
-            =2+\frac{h}{12}-\frac{h^2}{288}+\frac{5h^3}{20736}`,
+            T`\begin{aligned}
+            f(x)&=f(x_0)+\frac{f'(x_0)}{1!}(x-x_0)+\frac{f''(x_0)}{2!}(x-x_0)^2\\
+            &\quad+\frac{f'''(x_0)}{3!}(x-x_0)^3+R_3(x).
+            \end{aligned}`,
+            T`T_3(x)=2+\frac{1/12}{1!}${offset}+\frac{-1/144}{2!}${offset}^2+\frac{5/3456}{3!}${offset}^3`,
+            T`T_3(x)=2+\frac{${offset}}{12}-\frac{${offset}^2}{288}+\frac{5${offset}^3}{20736}`,
             T`f(x)=T_3(x)+R_3(x)`,
-            T`h=@x-@a=@h`,
-            T`f(@x)\approx T_3(@x)=2+\frac{@h}{12}-\frac{(@h)^2}{288}+\frac{5(@h)^3}{20736}\approx ${approx}`,
+            T`f(@x)\approx T_3(@x)=2+\frac{${atPoint}}{12}-\frac{${atPoint}^2}{288}+\frac{5${atPoint}^3}{20736}\approx ${approx}`,
           ],
           'Hệ số bậc hai chia thêm 2!, bậc ba chia thêm 3!. Nhân 144 với 2, nhân 3456 với 6.',
-          'Thay @h ở cả ba vị trí. Đặt ngoặc trước khi nâng lũy thừa, đặc biệt khi điểm nằm bên trái tâm.',
+          T`Thế $x=@x$ và $x_0=@a$ vào cả cụm $x-x_0$. Ta có $@x-@a=@h$. Giữ ngoặc khi nhập số âm vào lũy thừa.`,
         );
-        book.answer = T`$f(x)=2+\frac h{12}-\frac{h^2}{288}+\frac{5h^3}{20736}+R_3(x)$ với $h=x-@a$. $f(@x)\approx ${approx}$.`;
+        book.answer = T`$f(x)=2+\frac{${offset}}{12}-\frac{${offset}^2}{288}+\frac{5${offset}^3}{20736}+R_3(x)$. $f(@x)\approx ${approx}$.`;
       } else {
         const [k, m, t] = { 3: [2, 2025, 1.03], 7: [3, 2026, 1.0003], 10: [4, 50, 1.004], 14: [2, 100, 0.998] }[i],
           coefficient = k * k * m * (m - 1) / 2,
@@ -1563,8 +1567,11 @@
     if(name.startsWith('Chia cho giai'))
       return pair(line(1),line(2),from('Thế tâm')+' Thay cả bộ giá trị đạo hàm vào từng tử số.',note(1));
     if(name.startsWith('Lập đa thức'))
-      return pair(line(1),line(-1),from('Đạo hàm và')+' Lấy các đạo hàm tại tâm, rồi chia cho giai thừa.',
-        given+' Lấy điểm cần tính trừ tâm, thay cả độ lệch vào đa thức đã rút gọn.');
+      return diagram(line(1),from('Đạo hàm và')+' Lấy các đạo hàm tại tâm, rồi chia cho giai thừa.')+
+        groupInk(mark => tex(T`${mark('(x-x_0)')} \longrightarrow ${mark('(@x-@a)')}=@h`), [
+          'Cụm xuất hiện trong cả ba hạng của đa thức đã rút gọn.',
+          given+' Điền điểm cần tính trước dấu trừ, tâm sau dấu trừ.',
+        ]);
     if(name.startsWith('Tìm x trước'))
       return pair(line(1),line(-1),from('Lấy đạo hàm')+' Thế các giá trị tại tâm 0 để lập đa thức.',
         given+' Tìm x từ cơ số đề yêu cầu, rồi dùng giá trị đó trong đa thức.');
