@@ -448,11 +448,11 @@
           'Thế tâm vào từng dòng',
           'Suy ra',
           [
-            T`f(@a)=\sin(@k\cdot @a)=\sin(@t)=@v0`,
-            T`f'(@a)=@k\cos(@k\cdot @a)=@k\cos(@t)=@v1`,
-            T`f''(@a)=-@b\sin(@k\cdot @a)=-@b\sin(@t)=@v2`,
-            T`f'''(@a)=-@d\cos(@k\cdot @a)=-@d\cos(@t)=@v3`,
-            T`f^{(4)}(@a)=@e\sin(@k\cdot @a)=@e\sin(@t)=@v4`,
+            T`f(@a)=\sin(@k\cdot @a)=@v0`,
+            T`f'(@a)=@k\cos(@k\cdot @a)=@v1`,
+            T`f''(@a)=-@b\sin(@k\cdot @a)=@v2`,
+            T`f'''(@a)=-@d\cos(@k\cdot @a)=@v3`,
+            T`f^{(4)}(@a)=@e\sin(@k\cdot @a)=@v4`,
           ],
           'Các dòng bậc 0, 2, 4 dùng sin là @s. Dòng 1 và 3 dùng cos là @c.',
           'Giữ dấu của hệ số trước hàm khi nhân. Hạng có giá trị 0 chỉ bỏ ở bước rút gọn.',
@@ -564,8 +564,14 @@
           'Tâm Maclaurin theo đề là',
           [
             T`x_0=0,\qquad f(0)=(@k\cdot0+1)^{@m}=1`,
-            T`f'(x)=@k\cdot @m(@k x+1)^{@b},\quad f'(0)=@k\cdot @m(@k\cdot0+1)^{@b}=${k * m}`,
-            T`f''(x)=@k^2\cdot @m\cdot @b(@k x+1)^{${m - 2}},\quad f''(0)=@k^2\cdot @m\cdot @b(@k\cdot0+1)^{${m-2}}=${k * k * m * (m - 1)}`,
+            T`\begin{aligned}
+            f'(x)&=${k * m}(@k x+1)^{@b},\\
+            f'(0)&=${k * m}(@k\cdot0+1)^{@b}=${k * m}.
+            \end{aligned}`,
+            T`\begin{aligned}
+            f''(x)&=${k * k * m * (m - 1)}(@k x+1)^{${m - 2}},\\
+            f''(0)&=${k * k * m * (m - 1)}(@k\cdot0+1)^{${m - 2}}=${k * k * m * (m - 1)}.
+            \end{aligned}`,
           ],
           'Lần đầu hạ @m, nhân @k do hàm trong. Lần sau hạ @b và nhân thêm @k.',
           'Thế 0 thì ngoặc bằng 1. Mọi lũy thừa của 1 vẫn là 1.',
@@ -1580,6 +1586,11 @@
         'Cụm giữ nguyên trong các công thức đạo hàm.',
         given+' Thế tâm x₀ vào x, giữ nguyên số cộng trong căn.',
       ])+diagram(line(1), 'Mũ âm đưa 8 xuống mẫu. Căn bậc ba của 8 bằng 2.');
+    if(name.startsWith('Lấy đạo hàm tại 0'))
+      return groupInk(mark => tex(T`${mark('(@k x+1)')}\longrightarrow ${mark('(@k\cdot0+1)')}=1`), [
+        given+' Giữ cả cụm trong ngoặc khi viết đạo hàm.',
+        'Thế x₀ = 0 vào cả cụm. Lũy thừa của 1 vẫn bằng 1.',
+      ])+diagram(tex(T`@k\cdot @m,\qquad @k^2\cdot @m\cdot @b`),note(0));
     if(name.startsWith('Chia cho giai'))
       return pair(line(1),line(2),from('Thế tâm')+' Thay cả bộ giá trị đạo hàm vào từng tử số.',note(1));
     if(name.startsWith('Lập đa thức'))
