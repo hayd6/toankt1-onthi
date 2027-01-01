@@ -585,7 +585,7 @@
             T`@k x+1=@t\Rightarrow x=\frac{@t-1}{@k}=@x`,
             T`T_2(@x)=1+${k * m}(@x)+${coefficient}(@x)^2=${dec(v)}`,
           ],
-          'Điểm cần thế là @x vì phải làm cho cả ngoặc bằng @t. Không lấy @t làm x.',
+          T`Hai lũy thừa cùng có số mũ @m. Cho cả cơ số $@k x+1$ của hàm bằng cơ số cần tính @t, rồi tìm x.`,
           T`Đối chiếu máy, giá trị thật xấp xỉ $${t ** m > 1e7 ? dec(t ** m / 1e25, 5) + '\\cdot10^{25}' : dec(t ** m, 7)}$. ${i === 3 ? 'Đề gốc này cho sai lệch rất lớn. Không viết dấu bằng giữa lũy thừa và kết quả đa thức.' : 'Chênh lệch do bỏ các hạng từ bậc 3 trở đi.'}`,
         );
         book.answer = T`$T_2(x)=1+${k * m}x+${coefficient}x^2$. Theo đa thức bậc hai, giá trị nhận được là $${dec(v)}$.`;
@@ -1599,9 +1599,16 @@
           'Cụm xuất hiện trong cả ba hạng của đa thức đã rút gọn.',
           given+' Điền điểm cần tính trước dấu trừ, tâm sau dấu trừ.',
         ]);
-    if(name.startsWith('Tìm x trước'))
-      return pair(line(1),line(-1),from('Lấy đạo hàm')+' Thế các giá trị tại tâm 0 để lập đa thức.',
-        given+' Tìm x từ cơ số đề yêu cầu, rồi dùng giá trị đó trong đa thức.');
+    if(name.startsWith('Tìm x trước')) {
+      return '<p><b>Cách nhìn đề.</b> '+note(0)+'</p>'+
+        groupInk(mark => tex(T`${mark('@k x+1')}=${mark('@t')}`), [
+          given+' Lấy cả cụm trong ngoặc của hàm '+math(tex(T`f(x)=(@k x+1)^{@m}`))+'.',
+          given+' Lấy cơ số của số cần tính '+math(tex(T`(@t)^{@m}`))+'.',
+        ])+
+        diagram(line(2),'Trừ 1 ở hai vế rồi chia cho '+math(tex('@k'))+'.')+
+        '<p>Thay '+math(tex('x=@x'))+' vào mọi chữ x trong đa thức '+math('T_2(x)')+', cả hạng bậc một và hạng bậc hai.</p>'+
+        diagram(line(-1),math(tex(T`(@t)^{@m}=f(@x)\approx T_2(@x)`))+'.');
+    }
     if(name.startsWith('Xét dấu'))
       return pair(tex(T`TR'(P)=0\iff P=@z`),tex(T`TR(@z)=@a\cdot @z\cdot e^{-@k\cdot @z}=\frac{@a\cdot @z}{e}`),
         previous+' Ghi nghiệm ở hàng P, đặt 0 ngay dưới.', 'Thế nghiệm vào cả hai chữ P của TR. Điền ở đỉnh.');
