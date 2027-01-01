@@ -6,7 +6,6 @@ function inkRuleFor(s) {
     [/co giãn/, T`\varepsilon_{yx}(P_0)=Q_D'(P_0)\frac{P_0}{Q_D(P_0)}`],
     [/Đổi phần/, T`\Delta P=P_0\frac{r}{100},\quad\Delta Q\approx Q_D'(P_0)\Delta P`],
     [/doanh thu/, T`TR(P)=P Q_D(P),\quad (uv)'=u'v+uv'`],
-    [/Tìm đúng góc/, T`h=x-x_0`],
     [/Tính đủ/, T`(\sin u)'=u'\cos u,\quad(\cos u)'=-u'\sin u`],
     [/Thế tâm/, T`f^{(j)}(x_0)=\left.f^{(j)}(x)\right|_{x=x_0}`],
     [/Chia cho giai|Lập đa thức|Tìm x trước/, T`f(x)=\sum_{j=0}^n\frac{f^{(j)}(x_0)}{j!}(x-x_0)^j+R_n(x)`],

@@ -394,12 +394,13 @@
         val('d', k ** 3, 'Hệ số sau ba lần');
         val('e', k ** 4, 'Hệ số sau bốn lần');
         const deriv = [sn, k * cs, -k * k * sn, -(k ** 3) * cs, k ** 4 * sn];
+        const offset = r ? T`\left(x-@a\right)` : 'x';
         const poly = deriv
           .map((v, j) => {
             if (!v) return '';
             const coeff = frac(Math.abs(v), [1, 1, 2, 6, 24][j]);
             return (
-              (v < 0 ? '-' : '+') + (j && coeff === '1' ? '' : coeff) + (j === 0 ? '' : j === 1 ? 'h' : 'h^' + j)
+              (v < 0 ? '-' : '+') + (j && coeff === '1' ? '' : coeff) + (j === 0 ? '' : offset + (j === 1 ? '' : '^' + j))
             );
           })
           .join('')
@@ -419,10 +420,11 @@
         row(
           'Tìm đúng góc để thay',
           'Tâm khai triển theo đề là',
-          [T`x_0=@a,\quad h=x-x_0=${r ? 'x-@a' : 'x'}`, T`@k x_0=@k\cdot @a=@t,\quad\sin(@t)=@s,\quad\cos(@t)=@c`],
-          'Đề ghi “tại x = @a” nên x₀ = @a. Lấy x trừ x₀ để được h.',
+          [T`x_0=@a`, T`@k x_0=@k\cdot @a=@t,\quad\sin(@t)=@s,\quad\cos(@t)=@c`],
+          'Đề ghi “tại x = @a” nên x₀ = @a.',
           'Bên trong sin có @k nhân x. Thế tâm vào x rồi mới tính sin, cos của @t.',
         );
+        book.steps.at(-1).paperForm = [T`x_0=@a`];
         row(
           'Tính đủ bốn đạo hàm',
           'Áp dụng quy tắc đạo hàm hàm hợp,',
@@ -459,8 +461,14 @@
           'Chia cho giai thừa',
           'Khai triển tại tâm đã cho,',
           [
-            T`f(x)=f(x_0)+\frac{f'(x_0)}{1!}h+\frac{f''(x_0)}{2!}h^2+\frac{f'''(x_0)}{3!}h^3+\frac{f^{(4)}(x_0)}{4!}h^4+R_4(x)`,
-            T`f(x)=@v0+\frac{@v1}{1!}h+\frac{@v2}{2!}h^2+\frac{@v3}{3!}h^3+\frac{@v4}{4!}h^4+R_4(x)`,
+            T`\begin{aligned}
+            f(x)&=f(x_0)+\frac{f'(x_0)}{1!}(x-x_0)+\frac{f''(x_0)}{2!}(x-x_0)^2\\
+            &\quad+\frac{f'''(x_0)}{3!}(x-x_0)^3+\frac{f^{(4)}(x_0)}{4!}(x-x_0)^4+R_4(x).
+            \end{aligned}`,
+            T`\begin{aligned}
+            f(x)&=@v0+\frac{@v1}{1!}${offset}+\frac{@v2}{2!}${offset}^2\\
+            &\quad+\frac{@v3}{3!}${offset}^3+\frac{@v4}{4!}${offset}^4+R_4(x).
+            \end{aligned}`,
             T`f(x)=${poly}+R_4(x)`,
           ],
           'Mẫu số cố định lần lượt là 2, 2 × 3 = 6, 6 × 4 = 24. Không chia tất cả cho 4.',
@@ -472,7 +480,7 @@
             )
             .join(' ') + ' R₄(x) là phần dư trong công thức Taylor bậc 4 của bài giảng.',
         );
-        book.answer = T`$f(x)=${poly}+R_4(x)$ với $h=${r ? 'x-@a' : 'x'}$ khi $x\to @a$.`;
+        book.answer = T`$f(x)=${poly}+R_4(x)$ tại tâm $x_0=@a$.`;
       } else if (kind === 2) {
         const [a, point] = { 2: [1, 1.12], 6: [2, 2.06], 9: [3, 3.18], 13: [4, 3.88] }[i],
           b = 8 - a,
