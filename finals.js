@@ -1506,7 +1506,62 @@
     ];
     return '<div class="penBook">'+blocks[j]()+'</div>';
   }
+  function demandExample() {
+    const m=s=>math(s), demand='1000e^{-0{,}125P}';
+    const rule=T`\varepsilon_{yx}=Q_D'(P_0)\frac{P_0}{Q_D(P_0)},\qquad TR(P)=P\cdot Q_D(P)`;
+    const q=`<p>Cho biết hàm cầu theo giá P của một loại sản phẩm cho bởi</p><div class="eq">${m('Q=D(P)=')}<span id="demandGiven">${m(demand)}</span></div><p>a) Tính hệ số co giãn của cầu theo giá tại <span id="priceGiven">${m('P=16')}</span> và nêu ý nghĩa.</p><p>b) Tìm mức giá bán để có được doanh thu lớn nhất.</p>`;
+    const link=(id,label)=>`<button type="button" class="demandLink" data-demand="${id}">${label} ↗</button>`;
+    const arrow=(formula,caption)=>`<div class="demandArrow"><div>${m(formula)}</div><svg width="24" height="34" aria-hidden="true"><path d="M12 1V31M5 23L12 31L19 23" fill="none" stroke="#245ccc" stroke-width="2"/></svg><div>${caption}</div></div>`;
+    const extra=(title,body)=>`<details class="fwhy"><summary>${title} · không cần chép</summary>${body}</details>`;
+    const rows=[];
+    function step(title,lines,help){
+      const j=rows.length;
+      const paper=lines.map(x=>Array.isArray(x)?`<div ${x[0]?`id="${x[0]}"`:""} class="eq tapMath" tabindex="0" role="button" data-law="${j}">${math(x[1],true)}</div>`:`<p>${x}</p>`).join('');
+      rows.push(`<div class="step samplePower"><div class="stepNo">${j+1}</div><div class="stepContent"><h4>${title}</h4><div class="stepColumns pair"><div class="paper">${paper}</div><div class="explain">${help}</div></div></div></div>`);
+    }
+    step('a) Đạo hàm của hàm cầu',[
+      'Ký hiệu '+m('Q_D(P)=D(P)')+'. Ta có',
+      ['dSlope',T`Q_D'(P)=\left(1000e^{-0{,}125P}\right)'`],
+      [null,T`=1000(-0{,}125)e^{-0{,}125P}=-125e^{-0{,}125P}.`]
+    ],arrow(T`\left(1000e^{-0{,}125P}\right)'`,'Lấy đạo hàm theo P của cả '+link('demandGiven','hàm cầu trong đề')+'.')+
+      '<p>Áp dụng '+m(T`(e^u)^\prime=u^\prime e^u`)+'. Giữ 1000 bên ngoài. Lấy đạo hàm số mũ '+m('u=-0{,}125P')+' được '+m("u'=-0{,}125")+'. Nhân 1000 với −0,125 được −125. Chép lại nguyên phần mũ.</p>');
+    step('Hệ số co giãn và ý nghĩa',[
+      'Hệ số co giãn tại mức giá '+m('P_0=16')+' là',
+      [null,T`\varepsilon_{yx}=Q_D'(P_0)\frac{P_0}{Q_D(P_0)}`],
+      [null,T`=Q_D'(16)\frac{16}{Q_D(16)}`],
+      [null,T`=(-125e^{-2})\frac{16}{1000e^{-2}}=-2.`],
+      'Vậy tại mức giá 16, nếu giá tăng 1% thì lượng cầu giảm khoảng 2%.'
+    ],arrow(T`Q_D'(16)\frac{16}{Q_D(16)}`,'Thay '+link('priceGiven','giá 16 ở ý a')+' vào cả ba vị trí của '+m('P_0')+'.')+
+      '<ul><li>Ở đây y là lượng cầu, x là giá. Có dấu phẩy trên Q thì dùng '+link('dSlope','đạo hàm bước 1')+', không có thì dùng '+link('demandGiven','hàm đề cho')+'.</li><li>Cả hai số mũ đều là −0,125 × 16 = −2. Khử '+m('e^{-2}')+' ở tử và mẫu.</li><li>Bấm (−) 125 × 16 ÷ 1000 = được −2. Dấu âm ghi “giảm”, số 2 ghi “2%”.</li></ul>');
+    step('b) Tìm mức giá cần xét',[
+      'Hàm doanh thu là',
+      ['dTR',T`TR(P)=P\cdot Q_D(P)=1000Pe^{-0{,}125P},\quad P\ge0.`],
+      'Ta có',
+      [null,T`TR^\prime(P)=1000(e^{-0{,}125P}-0{,}125Pe^{-0{,}125P})`],
+      ['dPrime',T`=1000e^{-0{,}125P}(1-0{,}125P).`],
+      [null,T`TR^\prime(P)=0\iff 1-0{,}125P=0`],
+      ['dEight',T`\iff P=\frac{1}{0{,}125}=8.`]
+    ],arrow(T`P\cdot 1000e^{-0{,}125P}`,'Nhân giá P với '+link('demandGiven','cả hàm cầu')+'. Ý b hỏi giá nào nên để P là ẩn, không thay 16.')+
+      '<p>Dùng '+m(T`(uv)'=u'v+uv'`)+'. Giữ 1000 ngoài ngoặc. Đạo hàm P được 1, giữ nguyên hàm mũ. Sau dấu cộng, giữ P rồi nhân với đạo hàm hàm mũ ở bước 1.</p><p>Đặt phần chung '+m('1000e^{-0{,}125P}')+' ra ngoài. Phần này luôn dương nên chỉ cho ngoặc còn lại bằng 0. Chuyển vế được 0,125P = 1. Bấm 1 ÷ 0.125 = được 8.</p>');
+    step('Bảng biến thiên',[
+      'Bảng biến thiên của hàm doanh thu',
+      ['dTable',T`\begin{array}{c|ccccc}P&0&&8&&+\infty\\\hline TR^\prime&&+&0&-&\\\hline TR&0&\nearrow&\dfrac{8000}{e}&\searrow&0\end{array}`],
+      'Vậy doanh thu lớn nhất khi giá bán '+m('P=8')+'.'
+    ],arrow(T`TR(8)=1000\cdot8\cdot e^{-0{,}125\cdot8}`,'Lấy '+link('dTR','hàm doanh thu')+', giữ 1000 từ đề, thay cả hai chữ P bằng '+link('dEight','nghiệm 8')+'.')+
+      '<p>1000 × 8 = 8000. Số mũ bằng −1 nên '+m(T`e^{-1}=\frac1e`)+'. Điền '+m(T`\frac{8000}{e}`)+' ở hàng TR ngay dưới 8. Đề hỏi giá nên kết luận bằng số 8 ở hàng P.</p>'+
+      extra('Cách bấm máy và điền từng ô','<ol><li>Hàng P bắt đầu từ 0 vì giá không âm. Đề không giới hạn giá trên. Ghi 8 ở giữa và '+m(T`+\infty`)+' bên phải.</li><li>Hàng đạo hàm ghi 0 dưới 8. Vào MENU → Tính toán. Chỉ bấm '+link('dPrime','ngoặc quyết định dấu')+'.</li><li>Trái 8 chọn 8 − 1 = 7 vì 0 &lt; 7 &lt; 8. Bấm 1 − 0.125 × 7 = được 0,125. Ghi + bên trái, vẽ ↗ ở hàng dưới.</li><li>Phải 8 chọn 8 + 1 = 9. Bấm 1 − 0.125 × 9 = được −0,125. Ghi − bên phải, vẽ ↘. Nếu hai mốc sát nhau, cộng chúng rồi chia 2 để lấy điểm giữa.</li><li>Ô trái thay P = 0 vào TR được 1000 × 0 × 1 = 0. Ô phải dùng mẫu '+m(T`\lim_{P\to+\infty}Pe^{-aP}=0`)+' với a = 0,125 &gt; 0. Ghi 0.</li></ol>')+
+      extra('Đối chiếu bài giảng','Chương 2, Ví dụ 14 dùng chỉ số yx cho hệ số co giãn. Dạng 2, dòng 792 viết TR = P · Q theo sản lượng. Bài này cho cầu theo giá nên viết TR theo P.'));
+    return {q,steps:rows.join(''),rule,result:'<p>a) '+m(T`\varepsilon_{yx}=-2`)+'. Tại giá 16, giá tăng 1% thì cầu giảm khoảng 2%.</p><p>b) Giá bán tối ưu là '+m('P=8')+'.</p>',check:'<p>1 ÷ 0.125 = 8. Thay lại vào 1 − 0.125 × 8 được 0.</p>'};
+  }
+  root.addEventListener('click',event=>{
+    const id=event.target.closest('[data-demand]')?.dataset.demand;
+    if(!id)return;
+    const target=document.getElementById(id);
+    target?.scrollIntoView({block:'center',behavior:'smooth'});
+    target?.animate([{background:'#ffdb80'},{background:'#ffdb80',offset:.7},{background:'transparent'}],2200);
+  });
   function work(e) {
+    if(e.g===1 && e.rank===1)return demandExample();
     const meta={},origins={};let stage=0;
     const first = {},
       slots = [];
@@ -1583,6 +1638,7 @@
   }
 
   function machine(e) {
+    if(e.g===1 && e.rank===1)return "";
     const rows = {
       1: [
         'MENU → Tính toán. Khi kiểm tra hàm mũ, dùng SHIFT rồi ln để mở lũy thừa cơ số e. Phím (−) nhập dấu âm trong số mũ.',
@@ -1650,6 +1706,11 @@
       ],
     ];
     const idx = +el.dataset.law;
+    if(e.g===1 && e.rank===1){
+      const laws=[[T`(e^u)'=u'e^u`],[T`\varepsilon_{yx}=Q_D'(P_0)\frac{P_0}{Q_D(P_0)}`],[T`TR(P)=P\cdot Q_D(P)`,T`(uv)'=u'v+uv'`],[T`TR(P)=1000Pe^{-0{,}125P}`,T`TR'(P)=1000e^{-0{,}125P}(1-0{,}125P)`]][idx];
+      related[1]=laws.slice(1);
+      e={...e,rule:laws[0],group:{tip:'Chương 2 · Ví dụ 14 và Dạng 2'},steps:e.steps.map((x,i)=>({...x,name:['Đạo hàm hàm cầu','Co giãn tại giá 16','Hàm doanh thu','Bảng biến thiên'][i]}))};
+    }
     el.classList.add('currentFormula');
     lawDialog.innerHTML = `<div class="dialogTitle"><h2>${e.steps[idx].name}</h2><button class="iconBtn" aria-label="Đóng" autofocus>×</button></div><div class="lawBody"><div class="eq fnote">${math(el.querySelector('annotation').textContent.replace(/\\htmlData\{trace=[^}]+\}/g, ''), true)}</div><h3>Công thức liên quan</h3>${[e.rule, ...related[e.g]].map((t) => '<div class="eq">' + math(t, true) + '</div>').join('')}<p>${e.group.tip}</p></div>`;
     lawDialog.querySelector('button').onclick = () => lawDialog.close();
@@ -1742,13 +1803,13 @@
  <article class="exercise fbox"><div class="fcrumb"><div class="fline"><b>Bài ${k}/15</b> ${badge(e)} ${k <= 5 ? ' <b class="frank">Ưu tiên ' + k + '</b>' : ''}</div><button data-do="saved">${svg('Bookmark', 17)} ${hasItem(e, 'saved') ? 'Đã lưu' : 'Lưu bài'}</button></div>
  <div class="fsrc">${e.real ? 'Nguồn' : 'Dựa trên'} · ${srcLink(e.ref)} ${k === 1 ? ' · ' + number(t.pts, 1) + ' điểm' : ''}</div>
  <div class="problem tracedProblem">${w.q}</div>
- <div class="fnote"><b>Nhận biết.</b> ${t.tip}</div>
+ <div class="fnote"><b>Nhận biết.</b> ${w.rule?'Ý a dùng giá 16. Ý b tìm giá bán nên giữ P là ẩn.':t.tip}</div>
  <details class="fwhy"><summary>${k <= 5 ? 'Vì sao xếp ưu tiên ' + k + '?' : 'Căn cứ chọn bài'} </summary><p>${e.why}</p>${k === 1 ? '' : sourcePanel(g)}</details>
  <div class="fline"><button class="fbtn" data-do="solve">Xem lời giải từng bước</button><button class="foutline" data-do="answer">Đáp án nhanh</button></div>
  <div class="result" id="fans" hidden>${w.result}</div>
  <section class="fsolution" hidden><div class="fcrumb"><h3>Trình bày bài thi</h3><label class="switch"><input type="checkbox" id="fnotes" ${memo.notes ? 'checked' : ''}><i></i> Giải thích cách ráp số</label></div>
- <details class="fwhy" open><summary>Công thức cần dùng</summary><div class="eq">${math(e.rule, true)}</div><small>Nhấn công thức ở cột trình bày để tra công thức liên quan.</small></details>
- <div class="steps ${memo.notes ? '' : 'noNotes'}"><div class="exampleKey"><b>Khung cố định</b><strong>Số thay hoặc tính được</strong><span>Nhấn số cam bên phải để phóng to và dò nguồn.</span></div>
+ <details class="fwhy" open><summary>Công thức cần dùng</summary><div class="eq">${math(w.rule || e.rule, true)}</div><small>Nhấn công thức ở cột trình bày để tra công thức liên quan.</small></details>
+ <div class="steps ${memo.notes ? '' : 'noNotes'}"><div class="exampleKey" style="${w.rule?'display:none':''}"><b>Khung cố định</b><strong>Số thay hoặc tính được</strong><span>Nhấn số cam bên phải để phóng to và dò nguồn.</span></div>
  <div class="copyInfo"><b>Trình bày thi</b><span>Giải thích và chỗ lấy số</span></div>${w.steps}</div>
  <div class="result"><h4>Kết luận</h4>${w.result}</div><details class="fwhy"><summary>Kiểm tra nhanh · fx-580VN X</summary>${w.check}${machine(e)}</details>
  <details class="changeExample"><summary>Thử đổi đề · Bài ${alt.rank}</summary>${work(alt).q.replace(/data-trace="[^"]*"/g, '')}<a href="${slug(g, alt.rank)}">Xem cách ráp số của bài này →</a></details></section>
