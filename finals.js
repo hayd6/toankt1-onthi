@@ -505,11 +505,12 @@
           'Tâm x₀ = @a lấy từ đề. Thế x₀ vào cả cụm x + @b được 8.',
           'Số cần xấp xỉ @x chưa dùng khi tính đạo hàm tại tâm.',
         );
+        book.steps.at(-1).paperForm = [T`x_0=@a,\quad f(x)=\sqrt[3]{x+@b}=(x+@b)^{1/3}`];
         row(
           'Đạo hàm và thế tâm',
           'Ta có',
           [
-            T`f(x_0)=\sqrt[3]{8}=2`,
+            T`f(x_0)=\sqrt[3]{x_0+@b}=\sqrt[3]{@a+@b}=\sqrt[3]{8}=2`,
             T`f'(x)=\frac13(x+@b)^{-2/3},\quad f'(@a)=\frac13\cdot 8^{-2/3}=\frac{1}{3\cdot2^2}=\frac1{12}`,
             T`f''(x)=-\frac29(x+@b)^{-5/3},\quad f''(@a)=-\frac29\cdot 8^{-5/3}=-\frac{2}{9\cdot 2^5}=-\frac1{144}`,
             T`f'''(x)=\frac{10}{27}(x+@b)^{-8/3},\quad f'''(@a)=\frac{10}{27}\cdot 8^{-8/3}=\frac{10}{27\cdot 2^8}=\frac{5}{3456}`,
@@ -525,13 +526,12 @@
             f(x)&=f(x_0)+\frac{f'(x_0)}{1!}(x-x_0)+\frac{f''(x_0)}{2!}(x-x_0)^2\\
             &\quad+\frac{f'''(x_0)}{3!}(x-x_0)^3+R_3(x).
             \end{aligned}`,
-            T`T_3(x)=2+\frac{1/12}{1!}${offset}+\frac{-1/144}{2!}${offset}^2+\frac{5/3456}{3!}${offset}^3`,
-            T`T_3(x)=2+\frac{${offset}}{12}-\frac{${offset}^2}{288}+\frac{5${offset}^3}{20736}`,
-            T`f(x)=T_3(x)+R_3(x)`,
-            T`f(@x)\approx T_3(@x)=2+\frac{${atPoint}}{12}-\frac{${atPoint}^2}{288}+\frac{5${atPoint}^3}{20736}\approx ${approx}`,
+            T`f(x)=2+\frac{1/12}{1!}${offset}+\frac{-1/144}{2!}${offset}^2+\frac{5/3456}{3!}${offset}^3+R_3(x)`,
+            T`f(x)=2+\frac{${offset}}{12}-\frac{${offset}^2}{288}+\frac{5${offset}^3}{20736}+R_3(x)`,
+            T`f(@x)\approx 2+\frac{${atPoint}}{12}-\frac{${atPoint}^2}{288}+\frac{5${atPoint}^3}{20736}\approx ${approx}`,
           ],
           'Hệ số bậc hai chia thêm 2!, bậc ba chia thêm 3!. Nhân 144 với 2, nhân 3456 với 6.',
-          T`Thế $x=@x$ và $x_0=@a$ vào cả cụm $x-x_0$. Ta có $@x-@a=@h$. Giữ ngoặc khi nhập số âm vào lũy thừa.`,
+          T`Để tính gần đúng, dùng phần đa thức đã rút gọn và bỏ qua phần dư $R_3(x)$. Thế $x=@x$ và $x_0=@a$ vào cả cụm $x-x_0$, được $@x-@a=@h$. Giữ ngoặc khi nhập số âm vào lũy thừa.`,
         );
         book.answer = T`$f(x)=2+\frac{${offset}}{12}-\frac{${offset}^2}{288}+\frac{5${offset}^3}{20736}+R_3(x)$. $f(@x)\approx ${approx}$.`;
       } else {
