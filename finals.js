@@ -178,8 +178,8 @@
           const degree = sq ? 3 : 2;
           const price = sq ? T`\sqrt{\frac{@a}{3\cdot @b}}` : T`\frac{@a}{2\cdot @b}`;
           const rootEquation = sq
-            ? T`P^2=\frac{@a}{3\cdot @b}\iff P=P_*=${price}\quad(P\ge0)`
-            : T`P=P_*=${price}`;
+            ? T`P^2=\frac{@a}{3\cdot @b}\iff P=${price}\quad(P\ge0)`
+            : T`P=${price}`;
           row(
             'Tối đa hóa doanh thu',
             'Hàm doanh thu là',
@@ -197,10 +197,10 @@
               &\iff ${degree}\cdot @b${pow}=@a\\
               &\iff ${rootEquation}.
               \end{aligned}`,
-              T`TR'(P)>0\ (0\le P<P_*),\qquad TR'(P)<0\ (P>P_*)`,
+              T`TR'(P)>0\ (0\le P<${price}),\qquad TR'(P)<0\ (P>${price})`,
             ],
             T`Nhân P vào từng hạng của hàm cầu. Giữ hệ số @a và @b khi lấy đạo hàm từng lũy thừa của P.`,
-            T`Thế $(P)'=1$ và $(P^{${degree}})'=${degree}P^{${degree}-1}$, rồi rút gọn. Đặt đạo hàm bằng 0 để tìm $P_*$.`,
+            T`Thế $(P)'=1$ và $(P^{${degree}})'=${degree}P^{${degree}-1}$, rồi rút gọn. Đặt đạo hàm bằng 0 để tìm giá $P$.`,
           );
           const revenueStep = book.steps.at(-1);
           revenueStep.paperForm = [
