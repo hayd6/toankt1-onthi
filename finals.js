@@ -508,12 +508,21 @@
         book.steps.at(-1).paperForm = [T`x_0=@a,\quad f(x)=\sqrt[3]{x+@b}=(x+@b)^{1/3}`];
         row(
           'Đạo hàm và thế tâm',
-          'Ta có',
+          T`Viết đạo hàm theo biến $x$, rồi thế $x=x_0=@a$.`,
           [
             T`f(x_0)=\sqrt[3]{x_0+@b}=\sqrt[3]{@a+@b}=\sqrt[3]{8}=2`,
-            T`f'(x)=\frac13(x+@b)^{-2/3},\quad f'(@a)=\frac13(@a+@b)^{-2/3}=\frac13\cdot8^{-2/3}=\frac1{12}`,
-            T`f''(x)=-\frac29(x+@b)^{-5/3},\quad f''(@a)=-\frac29(@a+@b)^{-5/3}=-\frac29\cdot8^{-5/3}=-\frac1{144}`,
-            T`f'''(x)=\frac{10}{27}(x+@b)^{-8/3},\quad f'''(@a)=\frac{10}{27}(@a+@b)^{-8/3}=\frac{10}{27}\cdot8^{-8/3}=\frac{5}{3456}`,
+            T`\begin{aligned}
+            f'(x)&=\frac13(x+@b)^{-2/3},\\
+            f'(x_0)=f'(@a)&=\frac13(@a+@b)^{-2/3}=\frac13\cdot8^{-2/3}=\frac1{12}.
+            \end{aligned}`,
+            T`\begin{aligned}
+            f''(x)&=-\frac29(x+@b)^{-5/3},\\
+            f''(x_0)=f''(@a)&=-\frac29(@a+@b)^{-5/3}=-\frac29\cdot8^{-5/3}=-\frac1{144}.
+            \end{aligned}`,
+            T`\begin{aligned}
+            f'''(x)&=\frac{10}{27}(x+@b)^{-8/3},\\
+            f'''(x_0)=f'''(@a)&=\frac{10}{27}(@a+@b)^{-8/3}=\frac{10}{27}\cdot8^{-8/3}=\frac{5}{3456}.
+            \end{aligned}`,
           ],
           'Hạ số mũ xuống nhân rồi trừ 1 để lấy mũ mới. Đạo hàm của cả cụm x + @b bằng 1.',
           'Thay cả cụm x + @b bằng 8 từ bước trước. Mũ âm chuyển xuống mẫu và căn bậc ba của 8 bằng 2.',
