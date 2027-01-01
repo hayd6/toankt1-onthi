@@ -500,9 +500,9 @@
         );
         row(
           'Đổi căn thành lũy thừa',
-          'Đặt',
-          [T`x_0=@a,\quad u=x+@b,\quad f=u^{1/3},\quad u'=1`, T`u(x_0)=@a+@b=8`],
-          'Tâm x₀ = @a lấy từ đề. Thế vào u = x + @b được 8, rồi lấy căn bậc ba được 2.',
+          'Tâm khai triển và hàm số là',
+          [T`x_0=@a,\quad f(x)=\sqrt[3]{x+@b}=(x+@b)^{1/3}`, T`x_0+@b=@a+@b=8`],
+          'Tâm x₀ = @a lấy từ đề. Thế x₀ vào cả cụm x + @b được 8.',
           'Số cần xấp xỉ @x chưa dùng khi tính đạo hàm tại tâm.',
         );
         row(
@@ -510,12 +510,12 @@
           'Ta có',
           [
             T`f(x_0)=\sqrt[3]{8}=2`,
-            T`f'(x)=\frac13 u^{-2/3},\quad f'(@a)=\frac13\cdot 8^{-2/3}=\frac{1}{3\cdot2^2}=\frac1{12}`,
-            T`f''(x)=-\frac29 u^{-5/3},\quad f''(@a)=-\frac29\cdot 8^{-5/3}=-\frac{2}{9\cdot 2^5}=-\frac1{144}`,
-            T`f'''(x)=\frac{10}{27}u^{-8/3},\quad f'''(@a)=\frac{10}{27}\cdot 8^{-8/3}=\frac{10}{27\cdot 2^8}=\frac{5}{3456}`,
+            T`f'(x)=\frac13(x+@b)^{-2/3},\quad f'(@a)=\frac13\cdot 8^{-2/3}=\frac{1}{3\cdot2^2}=\frac1{12}`,
+            T`f''(x)=-\frac29(x+@b)^{-5/3},\quad f''(@a)=-\frac29\cdot 8^{-5/3}=-\frac{2}{9\cdot 2^5}=-\frac1{144}`,
+            T`f'''(x)=\frac{10}{27}(x+@b)^{-8/3},\quad f'''(@a)=\frac{10}{27}\cdot 8^{-8/3}=\frac{10}{27\cdot 2^8}=\frac{5}{3456}`,
           ],
-          'Hạ số mũ xuống nhân rồi trừ 1 để lấy mũ mới. Cứ mỗi lần trừ 1, tử số của mũ giảm 3.',
-          'Thay u bằng 8. Mũ âm chuyển xuống mẫu và lấy căn bậc ba trước, nên cơ số ở mẫu là 2.',
+          'Hạ số mũ xuống nhân rồi trừ 1 để lấy mũ mới. Đạo hàm của cả cụm x + @b bằng 1.',
+          'Thay cả cụm x + @b bằng 8 từ bước trước. Mũ âm chuyển xuống mẫu và căn bậc ba của 8 bằng 2.',
         );
         row(
           'Lập đa thức rồi thay độ lệch',
@@ -1728,7 +1728,7 @@
         const heading = para(lead, false);
         const law = inkRuleFor(name);
         // Keep the source lines intact for the arrows. Some already start with the rule.
-        const inlineRule = /^(Đạo hàm của hàm cầu|Lập doanh thu|Tối đa hóa doanh thu|Đổi phần|Chia cho giai|Lập đa thức|Tìm x trước|Thặng dư|Đọc hệ số để lập|Chia cho định)/.test(name);
+        const inlineRule = /^(Đổi căn|Đạo hàm và thế tâm|Đạo hàm của hàm cầu|Lập doanh thu|Tối đa hóa doanh thu|Đổi phần|Chia cho giai|Lập đa thức|Tìm x trước|Thặng dư|Đọc hệ số để lập|Chia cho định)/.test(name);
         const paperLines = paperForm ?? (law && !inlineRule ? [law, ...form] : form);
         const formulas = paperLines.map(t => '<div class="eq tapMath">'+math(mark(t,false),true)+'</div>').join('');
         const diagrams = guideDiagram(e,j,mark,text);
