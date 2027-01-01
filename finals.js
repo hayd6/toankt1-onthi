@@ -1517,23 +1517,25 @@
     const rows=[];
     function step(title,lines,help){
       const j=rows.length;
-      const paper=lines.map(x=>Array.isArray(x)?`<div ${x[0]?`id="${x[0]}"`:""} class="eq tapMath" tabindex="0" role="button" data-law="${j}">${math(x[1],true)}</div>`:`<p>${x}</p>`).join('');
+      const paper=lines.map(x=>Array.isArray(x)?`<div ${x[0]?`id="${x[0]}"`:""} class="eq tapMath demandCalc" tabindex="0" role="button" data-law="${j}">${math(x[1],true)}</div>`:`<p>${x}</p>`).join('');
       rows.push(`<div class="step samplePower"><div class="stepNo">${j+1}</div><div class="stepContent"><h4>${title}</h4><div class="stepColumns pair"><div class="paper">${paper}</div><div class="explain">${help}</div></div></div></div>`);
     }
     step('a) Đạo hàm của hàm cầu',[
       'Ký hiệu '+m('Q_D(P)=D(P)')+'. Ta có',
-      [null,T`Q_D'(P)=\left(1000e^{-0{,}125P}\right)'`],
-      [null,T`=1000(-0{,}125)e^{-0{,}125P}`],
-      ['dSlope',T`Q_D'(P)=-125e^{-0{,}125P}.`]
+      ['dSlope',T`\begin{aligned}Q_D'(P)&=\left(1000e^{-0{,}125P}\right)'\\
+      &=1000(-0{,}125)e^{-0{,}125P}\\
+      &=-125e^{-0{,}125P}.\end{aligned}`]
     ],arrow(T`Q_D(P)=1000e^{-0{,}125P}`,'Từ '+link('demandGiven','hàm cầu trong đề')+', lấy đạo hàm cả cụm '+m(demand)+' theo P.')+
       calc(T`(Ce^u)'=Cu'e^u\qquad (C\text{ là hằng số})`)+
       calc(T`C=1000,\qquad u=-0{,}125P,\qquad u'=-0{,}125`)+
       calc(T`Q_D'(P)=1000\underbrace{(-0{,}125)}_{u'}\underbrace{e^{-0{,}125P}}_{e^u}=-125e^{-0{,}125P}`));
     step('Hệ số co giãn và ý nghĩa',[
       'Hệ số co giãn tại mức giá '+m('P_0=16')+' là',
-      [null,T`\varepsilon_{yx}=Q_D'(P_0)\frac{P_0}{Q_D(P_0)}`],
-      [null,T`=Q_D'(16)\frac{16}{Q_D(16)}`],
-      [null,T`=(-125e^{-2})\frac{16}{1000e^{-2}}=-2.`],
+      [null,T`\begin{aligned}\varepsilon_{yx}
+      &=Q_D'(P_0)\frac{P_0}{Q_D(P_0)}
+      =Q_D'(16)\frac{16}{Q_D(16)}\\
+      &=(-125e^{-2})\frac{16}{1000e^{-2}}
+      =\frac{-125\cdot16}{1000}=-2.\end{aligned}`],
       'Vậy tại mức giá 16, nếu giá tăng 1% thì lượng cầu giảm khoảng 2%.'
     ],arrow(T`\varepsilon_{yx}=Q_D'(P_0)\frac{P_0}{Q_D(P_0)}`,'Thế '+link('priceGiven','giá 16 ở ý a')+' vào cả ba vị trí của '+m('P_0')+'.')+
       calc(T`\varepsilon_{yx}=Q_D'(16)\cdot\frac{16}{Q_D(16)}`)+
@@ -1545,26 +1547,36 @@
       '<p>Rút gọn cùng thừa số '+m('e^{-2}')+' ở tử và mẫu. Dấu âm ghi “giảm”, độ lớn 2 ứng với 2% khi giá tăng 1%.</p>');
     step('b) Tìm mức giá cần xét',[
       'Hàm doanh thu là',
-      ['dTR',T`TR(P)=P\cdot Q_D(P)=P\cdot1000e^{-0{,}125P}=1000Pe^{-0{,}125P},\quad P\ge0.`],
+      ['dTR',T`TR(P)=P\cdot Q_D(P)=P\cdot(1000e^{-0{,}125P}),\quad P\ge0.`],
       'Áp dụng công thức '+m(T`(uv)'=u'v+uv'`)+', ta có',
-      [null,T`TR'(P)=1000\bigl(P'(e^{-0{,}125P})+P(e^{-0{,}125P})'\bigr)`],
-      [null,T`TR^\prime(P)=1000(e^{-0{,}125P}-0{,}125Pe^{-0{,}125P})`],
-      ['dPrime',T`=1000e^{-0{,}125P}(1-0{,}125P).`],
-      [null,T`TR^\prime(P)=0\iff 1-0{,}125P=0`],
-      ['dEight',T`\iff P=\frac{1}{0{,}125}=8.`]
+      ['dPrime',T`\begin{aligned}
+      TR'(P)&=P'\cdot(1000e^{-0{,}125P})+P\cdot(1000e^{-0{,}125P})'\\
+      &=1000e^{-0{,}125P}+P\cdot1000(-0{,}125)e^{-0{,}125P}\\
+      &=1000e^{-0{,}125P}(1-0{,}125P).
+      \end{aligned}`],
+      ['dEight',T`\begin{aligned}
+      TR'(P)=0 &\iff 1000e^{-0{,}125P}(1-0{,}125P)=0\\
+      &\iff 1-0{,}125P=0\\
+      &\iff 0{,}125P=1\iff P=\frac{1}{0{,}125}=8.
+      \end{aligned}`]
     ],arrow(T`TR(P)=P\cdot Q_D(P)`,'Giữ P là giá cần tìm. Thay '+m(T`Q_D(P)=1000e^{-0{,}125P}`)+' từ '+link('demandGiven','đề bài')+' vào ngay sau dấu nhân.')+
-      calc(T`TR(P)=P\cdot(1000e^{-0{,}125P})=1000(P\cdot e^{-0{,}125P})`)+
-      '<p>Giữ 1000 ngoài đạo hàm của tích. Viết hai thừa số theo mẫu sau.</p>'+
-      calc(T`(uv)'=u'v+uv',\quad u=P,\quad v=e^{-0{,}125P}`)+
-      calc(T`u'=1,\qquad v'=(-0{,}125)e^{-0{,}125P}`)+
-      '<p>Thế lần lượt '+m(T`u',v`)+' vào tích đầu và '+m(T`u,v'`)+' vào tích sau dấu cộng.</p>'+
-      calc(T`TR'(P)=1000\bigl(1\cdot e^{-0{,}125P}+P\cdot(-0{,}125)e^{-0{,}125P}\bigr)`)+
-      calc(T`=1000(e^{-0{,}125P}-0{,}125Pe^{-0{,}125P})=1000e^{-0{,}125P}(1-0{,}125P)`)+
-      '<p>Hai hạng tử đều có '+m(T`e^{-0{,}125P}`)+'. Sau khi đưa cụm này ra ngoài, trong ngoặc còn 1 và −0,125P. Thừa số '+m(T`1000e^{-0{,}125P}`)+' luôn dương, nên chỉ giải ngoặc bằng 0.</p>'+
-      calc(T`1-0{,}125P=0\iff 0{,}125P=1\iff P=\frac{1}{0{,}125}=8`));
+      '<ol><li><b>Dòng đạo hàm đầu tiên.</b> Trong '+m(T`(uv)'=u'v+uv'`)+', thừa số thứ nhất là '+m('P')+', thừa số thứ hai là cả cụm '+m(demand)+'. Dấu phẩy đặt lên P ở tích đầu và đặt ngoài ngoặc hàm cầu ở tích sau.'+
+      calc(T`\underbrace{P'\cdot(1000e^{-0{,}125P})}_{u'v}+\underbrace{P\cdot(1000e^{-0{,}125P})'}_{uv'}`)+'</li>'+
+      '<li><b>Dòng thế đạo hàm.</b> Trong tích đầu, thay '+m("P'")+' bằng 1, nên còn '+m(demand)+'. Trong tích sau, giữ P và thay phần có dấu phẩy bằng phép tính đã làm ở '+link('dSlope','bước 1')+'. Dùng dòng trước khi nhân 1000 với −0,125.'+
+      calc(T`(1000e^{-0{,}125P})'=1000(-0{,}125)e^{-0{,}125P}`)+'</li>'+
+      '<li><b>Dòng đặt nhân tử chung.</b> Bóc nguyên cụm '+m(demand)+' ở cả hai hạng tử. Hạng đầu còn 1. Hạng sau còn '+m(T`P\cdot(-0{,}125)=-0{,}125P`)+'. Hai phần đó đi vào ngoặc '+m(T`(1-0{,}125P)`)+'.</li>'+
+      '<li><b>Dòng tìm P.</b> Chép '+link('dPrime','dòng vừa đặt nhân tử chung')+' vào phương trình '+m(T`TR'(P)=0`)+'. Chia hai vế cho '+m(demand)+' vì cụm này luôn dương. Chuyển −0,125P sang vế phải rồi chia 0,125.'+
+      calc(T`1-0{,}125P=0\iff 1=0{,}125P\iff P=\frac{1}{0{,}125}=8`)+'</li></ol>');
     step('Bảng biến thiên',[
       'Vì '+m(T`1000e^{-0{,}125P}>0`)+', dấu của '+m(T`TR'(P)`)+' là dấu của '+m(T`1-0{,}125P`)+'.',
-      [null,T`1-0{,}125\cdot7=0{,}125>0,\qquad 1-0{,}125\cdot9=-0{,}125<0.`],
+      [null,T`\begin{aligned}
+      P=7\in(0,8)&:\quad 1-0{,}125\cdot7=0{,}125>0,\\
+      P=9\in(8,+\infty)&:\quad 1-0{,}125\cdot9=-0{,}125<0.
+      \end{aligned}`],
+      [null,T`\begin{aligned}
+      TR(0)&=0,\qquad TR(8)=1000\cdot8\cdot e^{-0{,}125\cdot8}=\frac{8000}{e},\\
+      \lim_{P\to+\infty}TR(P)&=\lim_{P\to+\infty}\frac{1000P}{e^{0{,}125P}}=0.
+      \end{aligned}`],
       'Bảng biến thiên của hàm doanh thu',
       ['dTable',T`\begin{array}{c|ccccc}P&0&&8&&+\infty\\\hline TR^\prime&&+&0&-&\\\hline TR&0&\nearrow&\dfrac{8000}{e}&\searrow&0\end{array}`],
       'Vậy doanh thu lớn nhất khi giá bán '+m('P=8')+'.'
