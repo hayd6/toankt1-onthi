@@ -510,18 +510,18 @@
           'Đạo hàm và thế tâm',
           'Ta có',
           [
-            T`f(x_0)=\sqrt[3]{x_0+@b}=\sqrt[3]{@a+@b}=\sqrt[3]{8}=2`,
+            T`f(@a)=\sqrt[3]{@a+@b}=2`,
             T`\begin{aligned}
             f'(x)&=\frac13(x+@b)^{-2/3},\\
-            f'(x_0)=f'(@a)&=\frac13(@a+@b)^{-2/3}=\frac13\cdot8^{-2/3}=\frac1{12}.
+            f'(@a)&=\frac13(@a+@b)^{-2/3}=\frac1{12}.
             \end{aligned}`,
             T`\begin{aligned}
             f''(x)&=-\frac29(x+@b)^{-5/3},\\
-            f''(x_0)=f''(@a)&=-\frac29(@a+@b)^{-5/3}=-\frac29\cdot8^{-5/3}=-\frac1{144}.
+            f''(@a)&=-\frac29(@a+@b)^{-5/3}=-\frac1{144}.
             \end{aligned}`,
             T`\begin{aligned}
             f'''(x)&=\frac{10}{27}(x+@b)^{-8/3},\\
-            f'''(x_0)=f'''(@a)&=\frac{10}{27}(@a+@b)^{-8/3}=\frac{10}{27}\cdot8^{-8/3}=\frac{5}{3456}.
+            f'''(@a)&=\frac{10}{27}(@a+@b)^{-8/3}=\frac{5}{3456}.
             \end{aligned}`,
           ],
           'Hạ số mũ xuống nhân rồi trừ 1 để lấy mũ mới. Đạo hàm của cả cụm x + @b bằng 1.',
