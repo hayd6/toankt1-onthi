@@ -270,19 +270,20 @@
         function revenue() {
           row(
             'Lập doanh thu và tìm nghiệm',
-            'Doanh thu bằng giá nhân lượng cầu.',
+            'Hàm doanh thu là',
             [
-              T`R(P)=P Q(P)=@a P e^{-@k P}`,
-              T`R'=@a e^{-@k P}-@m P e^{-@k P}=@a e^{-@k P}(1-@k P)`,
-              T`R'=0\iff 1-@k P=0\iff P=\frac{1}{@k}=@z`,
+              T`TR(P)=P Q_D(P)=P(@a e^{-@k P})`,
+              T`TR'(P)=P'(@a e^{-@k P})+P(@a e^{-@k P})'`,
+              T`TR'(P)=@a e^{-@k P}-@m P e^{-@k P}=@a e^{-@k P}(1-@k P)`,
+              T`TR'(P)=0\iff @a e^{-@k P}(1-@k P)=0\iff 1-@k P=0\iff P=\frac{1}{@k}=@z`,
             ],
             'Đạo hàm tích theo hai lượt. Lượt đầu đạo hàm P được 1. Lượt sau giữ P và nhân với đạo hàm lượng vừa tính.',
             '@a và hàm mũ đều dương. Chỉ cần giải ngoặc cuối. Số 1 do đạo hàm P, chia cho @k để tìm @z.',
           );
           row(
             'Xét dấu và kết luận',
-            'Trên miền giá không âm, ta có bảng biến thiên.',
-            T`\begin{array}{c|ccccc}P&0&&@z&&+\infty\\\hline R'&&+&0&-&\\\hline R&0&\nearrow&\frac{@a\cdot @z}{e}&\searrow&0\end{array}`,
+            'Bảng biến thiên',
+            T`\begin{array}{c|ccccc}P&0&&@z&&+\infty\\\hline TR'&&+&0&-&\\\hline TR&0&\nearrow&\frac{@a\cdot @z}{e}&\searrow&0\end{array}`,
             T`Chỉ có một nghiệm @z. Thử $P=${dec(z - 1)}$ và $P=${dec(z + 1)}$ vì lùi và tiến 1 vẫn nằm trong hai khoảng. Ngoặc lần lượt cho $${dec(k)}$ và $-${dec(k)}$.`,
             'Dấu cộng vẽ đi lên, dấu trừ vẽ đi xuống. Hai mũi tên gặp nhau ở đỉnh @z. Thế @z vào mũ được −1, nên chia cho e.',
           );
@@ -1344,6 +1345,14 @@
   function lesson(g, rank) {
     const item = build(g, order[g][rank - 1] || rank);
     item.rank = rank;
+    if(g===1 && rank!==1){
+      const notation = s => s.replaceAll('\\eta', '\\varepsilon_{yx}').replace(/\bR(?=[=(’′']|\b)/g,'TR').replace(/\bQ(?=[('])/g,'Q_D');
+      for(const key of ['answer','check','rule'])item[key]=notation(item[key]);
+      for(const step of item.steps){
+        step.form=step.form.map(notation);
+        step.lead=notation(step.lead);
+      }
+    }
     item.why =
       rank === 1
         ? 'Đúng Câu ' +
@@ -1418,98 +1427,6 @@
   }
   const inkObserver=new ResizeObserver(entries=>entries.forEach(({target})=>inkDraw(target)));
 
-  const examRules=[
-    [T`(Ae^u)'=A\,u'e^u`],
-    [T`\Delta P=P\cdot\frac{r}{100}`,T`\Delta Q\approx Q'(P)\cdot\Delta P`],
-    [T`R(P)=P\cdot Q(P)`,T`R'(P)=Q(P)+P\cdot Q'(P)`],
-    [T`R(0)=0,\quad R(40)=10000\cdot40\,e^{-1}=\frac{400000}{e}`,T`\lim_{P\to+\infty}R(P)=0`]
-  ];
-  function examInk(j,form,mark,original){
-    const line=t=>'<div class="eq tapMath">'+traceMath(mark(t),true)+'</div>';
-    const rule=h=>'<div class="inkRule">'+line(examRules[j][h])+'</div>';
-    const f=original.split('<div class="eq tapMath">').slice(1).map(v=>'<div class="eq tapMath">'+v);
-    if(j===0)return rule(0)+f.join('');
-    if(j===1)return '<p>a) Giá ban đầu là '+math('P=15')+' USD, mức tăng là '+math('r=2')+' (%).</p>'+rule(0)+f[0]+'<p>Dùng vi phân để ước tính mức thay đổi lượng cầu.</p>'+rule(1)+line(T`Q'(@p)=-@m e^{-@k\cdot @p}=-@m e^{-0{,}375}`)+f[1]+f[2]+'<p>Vậy lượng cầu giảm khoảng 52 sản phẩm.</p>';
-    if(j===2)return rule(0)+f[0]+rule(1)+f[1]+'<p>Vì '+math('10000e^{-0{,}025P}>0')+', nên</p>'+f[2];
-    return line(T`R'(P)>0\ (0<P<@z),\qquad R'(P)<0\ (P>@z)`)+rule(0)+rule(1)+f[0]+'<p>Vậy doanh thu lớn nhất khi giá bán bằng 40 USD mỗi sản phẩm.</p>';
-  }
-  function notebook(j,first,copy){
-    const link=(key,label)=>traceButtons([[label,first[key]]]);
-    const eq=t=>'<div class="eq">'+math(t,true)+'</div>';
-
-    const lines=copy.split('<div class="eq">').slice(1);
-    function draw(index,above,below){
-      const labels=(list,side)=>'<div class="inkLabels '+side+'">'+list.map(([at,msg])=>'<div data-pin="'+at+'">'+msg+'</div>').join('')+'</div>';
-      return '<div class="inkSheet">'+labels(above,'north')+'<div class="repeatFormula inkFormula"><div class="eq">'+lines[index]+'</div>'+labels(below,'south')+'<svg class="inkLines" aria-hidden="true"></svg></div>';
-    }
-
-    const pattern=(i,top,bottom)=>{
-      const idx=lines.push(math(examRules[j][i],true)+'</div>')-1;
-      return '<b>Khung ghi vào bài thi</b>'+draw(idx,top,bottom);
-    };
-    let next=0;
-    function map(){
-      const i=next++;
-      if(j===0)return i===0?draw(0,[['u','Đặt u để gọi tên số mũ'],[1,'Đạo hàm P bằng 1']],[[0,'Chép cả −0,025P từ mũ của e trong '+link('k','đề bài')]]):
-        draw(1,[['Q','Q′ là đạo hàm lượng cầu'],[2,'Giữ nguyên số mũ của e']],[[0,link('a','Hệ số từ đề')],[1,'Nhân với u′ vừa tính'],[3,'10000 × (−0,025)']]);
-      if(j===1)return i===0?pattern(0,[['P:1',link('p','P = 15')+' sau chữ “từ mức giá”'],['r',link('r','r = 2')+' từ “tăng 2%”']],[['Δ','ΔP là số USD tăng thêm'],['100','Giữ 100 để đổi %']])+note('Điền từ trái sang phải','Giữ ΔP và dấu bằng. Thay P bằng 15. Điền 2 vào tử, giữ mẫu 100. Không nhập thêm phím % vì đã chia 100.','Bấm 15 × 2 ÷ 100 = được 0,3. Nếu máy hiện phân số, nhấn S⇔D.')+draw(0,[['Δ','ΔP là phần tăng giá'],[1,link('r','2% từ đề')+' chia 100']],[[0,link('p','Giá cũ')],[2,'15 × 0,02 = 0,3 USD']]):
-        pattern(1,[['Q:1','Q′ lấy từ '+link('m','bước 1')],['Δ:1','ΔP lấy '+link('h','0,3 USD')]], [['Δ','ΔQ là số sản phẩm thay đổi'],['P','Điền giá cũ 15']])+draw(1,[[0,'Thế giá cũ vào Q′'],[2,'Giữ hệ số trong mũ'],[3,'P vẫn là 15']],[[1,link('m','Từ bước 1')],[4,link('h','ΔP vừa tính')]])+draw(2,[],[['51','Âm nghĩa là giảm khoảng 52 sản phẩm']]);
-      if(j===2)return i===0?draw(0,[['P:1','Giá bán'],[0,link('a','Hệ số cầu')]], [['Q','Thay cả hàm cầu vào Q(P)'],[1,'Giữ nguyên mũ của e']]):
-        draw(1,[[0,'P′ × Q, với P′ = 1'],[4,'Đưa hàm mũ ra ngoài']],[[2,'P × Q′ từ '+link('m','bước 1')],[6,'250 ÷ 10000 = 0,025']]);
-      return '';
-    }
-    const note=(heading,...lines)=>'<section><b>'+heading+'</b><ul>'+lines.map(x=>'<li>'+x+'</li>').join('')+'</ul></section>';
-    const repeat=j===2?draw(2,[[0,'Chỉ cần cho ngoặc bằng 0'],[2,'Mốc đưa sang bảng']],[[1,'Chia 1 cho hệ số của P']]):'';
-    const price=()=>link('z','Bước 3 · P = 40');
-    const blocks=[
-    ()=>pattern(0,[['A','A là '+link('a','10000 trước e')],['u:1','u′ lấy bằng đạo hàm số mũ']],[['u','u là cả số mũ'],['u:2','Chép lại số mũ cũ']])+note('Đọc đề trước khi viết','P là giá một sản phẩm. Q là số sản phẩm bán được. D(P) cũng chỉ lượng Q khi giá bằng P.',
-    'Dấu phẩy trong 0,025 là dấu thập phân. Số này nằm trên đầu chữ e. Dấu trừ đi cùng nó.')
-    +map(['u','Tên tạm cho cả số mũ. Tự đặt để viết gọn.'],['-0{,}025P','Chép phần trên e từ '+link('k','đề bài')],["u'=-0{,}025",'Đạo hàm P bằng 1. Giữ hệ số và dấu trừ.'])
-    +note('Ráp vào công thức đạo hàm',eq(T`Q=Ae^u\quad\Rightarrow\quad Q'=A\cdot u'\cdot e^u`),'Dấu phẩy trên Q′ đọc là “đạo hàm của Q theo giá”. Nó cho biết lượng thay đổi nhanh thế nào khi giá đổi.')
-    +map(['10000','A là số đứng trước e trong '+link('a','hàm cầu')],['(-0{,}025)','Thế vào vị trí u′ từ phép tính trên.'],['e^{-0{,}025P}','Giữ nguyên e và số mũ ban đầu.'])
-    +note('Nhân hai số đứng trước e',eq(T`10000\times(-0{,}025)=-250`),'Dấu âm báo giá tăng thì lượng cầu giảm. Chưa thay giá 15 ở bước này.')+repeat,
-    ()=>note('Ý a · Đề hỏi giảm bao nhiêu sản phẩm','Dấu Δ đọc là “mức thay đổi”. ΔP là phần giá tăng thêm, ΔQ là phần lượng bán thay đổi.')
-    +map(['15',link('p','Giá cũ trong đề')], [T`\times\frac{2}{100}`,link('r','Tăng 2%')+' nên chia 100.'],['=0{,}3','Phần tăng giá, đơn vị USD.'])
-    +note('Thế giá cũ vào đạo hàm', 'Dùng '+link('m','−250 ở bước 1')+' và thay P trong số mũ bằng 15. Giá mới 15,3 không dùng làm điểm tính đạo hàm.',
-    eq(T`Q'(15)=-250e^{-0{,}025\times15}=-250e^{-0{,}375}`),
-    'Nhân −0,025 với 15 được −0,375. Giữ nguyên e.')
-    +map([T`Q'(15)`,'Mức đổi lượng theo mỗi USD tại giá cũ.'],[T`\times\,0{,}3`,'Nhân '+link('h','phần tăng giá')+' vừa tìm.'],[T`\approx-51{,}55`,'Âm nghĩa là giảm. Bỏ dấu âm khi viết “giảm”.'])
-    +note('Bấm máy kiểm tra','MENU → Tính toán. Bấm (−) 250 × SHIFT ln (−) 0.375 rồi nhấn → để ra khỏi số mũ, tiếp tục × 0.3 =.','Kết quả gần −51,5467. Vậy bán ít đi khoảng 52 sản phẩm. Giữ số chưa làm tròn khi tính.')+repeat,
-    ()=>pattern(0,[['P:1','Giá đang cần tìm']],[['Q','Hàm lượng cầu từ đề']])+note('Ý b · Đổi mục tiêu sang doanh thu','R là tiền thu được. Bán Q sản phẩm, mỗi sản phẩm giá P, nên R = P × Q. Để tìm giá tốt nhất, giữ P là ẩn, không thế 15.')
-    +map(['P','Giá bán, thừa số thứ nhất.'],[T`\times 10000e^{-0{,}025P}`,'Thay cả '+link('a','hàm Q từ đề')+' vào thừa số thứ hai.'])
-    +pattern(1,[['Q','Giữ nguyên hàm lượng'],['Q:1','Đạo hàm từ bước 1']],[['P:2','Giữ P làm ẩn']])+note('Đạo hàm tích theo hai lượt',eq(T`R'=P'Q+PQ'=1\cdot Q+P\cdot Q'`),
-    'Lượt 1 lấy đạo hàm P được 1 và giữ nguyên Q. Lượt 2 giữ P rồi nhân với '+link('m','đạo hàm Q ở bước 1')+'.',
-    eq(T`R'=10000e^{-0{,}025P}-250P e^{-0{,}025P}`),
-    'Cả hai hạng đều chứa e mũ −0,025P. Đưa phần này và 10000 ra ngoài. Hạng đầu chia cho chính nó còn 1, hạng sau còn −250P chia 10000.',
-    eq(T`R'=10000e^{-0{,}025P}(1-0{,}025P)`))
-    +map([T`10000e^{-0{,}025P}`,'Luôn dương vì 10000 và hàm mũ đều dương.'],[T`1-0{,}025P`,'Chỉ ngoặc này mới có thể bằng 0 hoặc đổi dấu.'])
-    +note('Tìm mốc để kẻ bảng',eq(T`1-0{,}025P=0\iff 1=0{,}025P`),eq(T`P=\frac{1}{0{,}025}=40`),'Cộng 0,025P vào hai vế rồi chia cả hai vế cho 0,025. Bấm 1 ÷ 0.025 =. Đem 40 sang hàng P ở bước 4. Phải xét dấu mới biết đây là đỉnh.')+repeat,
-    ()=>note('① Kẻ hàng P trước','Giá không âm nên đầu trái là 0. Đề không giới hạn giá cao nhất nên đầu phải ghi +∞.','Lấy nghiệm từ '+price()+'. Viết 40 ở giữa. Ngay dưới 40, hàng R′ ghi 0 vì vừa giải R′ = 0.')
-    +'<div class="penAxis"><span>0</span><span>39</span><strong>40</strong><span>41</span><span>+∞</span></div>'
-    +note('Chọn một giá ở mỗi khoảng','40 − 1 = 39 thuộc (0, 40).','40 + 1 = 41 thuộc (40, +∞).')
-    +note('② Thử dấu hai bên mốc 40','39 và 41 là số tự chọn, không phải nghiệm. Có thể dùng 20 và 50. Không thử ngay 40 vì sẽ ra 0, không biết dấu hai bên.',
-    'Ở bước 3, phần trước ngoặc luôn dương. Vì vậy chỉ thay số vào ngoặc '+math('1-0{,}025P')+'.')
-    +'<div class="pressSign"><b>MENU → Tính toán · Chỉ bấm phần trong ngoặc</b><p>Nhìn hàng R′, đặt bút ở ô ngay dưới 40 và ghi 0 trước.</p>'
-    +'<p><b>Bên trái 40 · khoảng (0, 40)</b><br><kbd>1 − 0.025 × 39 =</kbd><br>Máy cho '+math(T`\frac1{40}=0{,}025`)+'. Số dương → ghi <b>+</b> bên trái số 0 trên hàng R′. Ở hàng R ngay dưới dấu +, vẽ ↗ hướng lên đỉnh.</p>'
-    +'<p><b>Bên phải 40 · khoảng (40, +∞)</b><br><kbd>AC</kbd> rồi <kbd>1 − 0.025 × 41 =</kbd><br>Máy cho '+math(T`-\frac1{40}=-0{,}025`)+'. Số âm → ghi <b>−</b> bên phải số 0 trên hàng R′. Ở hàng R ngay dưới dấu −, vẽ ↘ đi xuống.</p></div>'
-    +'<details class="fwhy"><summary>Mở rộng · Không ghi vào bài thi</summary><p>Nếu có nhiều nghiệm, chia trục tại mỗi nghiệm và điểm không xác định. Giữa hai mốc a, b lấy (a + b) ÷ 2. Ví dụ giữa 2 và 2,4 hãy thử 2,2. Sau mốc cuối có thể cộng 1 nếu vẫn thuộc miền.</p></details>'
-    +note('③ Điền doanh thu ở ba mốc',eq(T`R(P)=10000P e^{-0{,}025P}`),'Chép hàm doanh thu ở bước 3. Tại P = 0, nhân với 0 nên R(0) = 0.',
-    'Tại '+price()+', thay 40 vào cả P đứng trước e và P trong mũ.',
-    eq(T`R(40)=10000\cdot40\,e^{-0{,}025\cdot40}`),eq(T`=400000e^{-1}=\frac{400000}{e}`),
-    '10000 là '+link('a','hệ số đề cho')+'. Nhân 10000 với 40 được 400000. Mũ −0,025 × 40 bằng −1 nên e mũ −1 là 1 chia e.',
-    'Ô cuối hàng R, ngay dưới +∞, điền 0. Nhận dạng đúng mẫu P nhân e mũ âm kP với k dương. Ở đây k = 0,025. Không nhập ∞ vào máy.')
-    +'<details class="fwhy"><summary>Mẫu giới hạn · Chỉ để nhớ, không cần chép</summary>'+eq(T`\\lim_{P\\to+\\infty} A P e^{-kP}=0\\quad(k>0)`.replaceAll('\\\\','\\'))+'<p>A lấy 10000 trước P, k lấy 0,025 sau dấu trừ trong mũ. Chỉ ghi giới hạn của R và kết quả 0 như cột trái.</p></details>'
-    +'<b>④ Ghép từng cột vào bảng thi</b>'
-    +draw(0,[['+','39 → ghi + bên trái'],[0,price()],['−','41 → ghi − bên phải']],[['↗','R tăng'],[2,'Thế 40 vào R(P) được 400000 chia e'],['↘','R giảm']])
-    +note('Câu kết ghi vào bài thi','Vậy doanh thu lớn nhất khi giá bán là 40 USD mỗi sản phẩm. Đề hỏi giá nên trả lời 40, không lấy giá trị doanh thu ở hàng cuối.')
-    ];
-    return '<div class="penBook">'+blocks[j]()+'</div>';
-  }
-  function demandExample() {
-    const m=s=>math(s), demand='1000e^{-0{,}125P}';
-    const rule=T`\varepsilon_{yx}=Q_D'(P_0)\frac{P_0}{Q_D(P_0)},\qquad TR(P)=P\cdot Q_D(P)`;
-    const q=`<p>Cho biết hàm cầu theo giá P của một loại sản phẩm cho bởi</p><div class="eq">${m('Q=D(P)=')}<span id="demandGiven">${m(demand)}</span></div><p>a) Tính hệ số co giãn của cầu theo giá tại <span id="priceGiven">${m('P=16')}</span> và nêu ý nghĩa.</p><p>b) Tìm mức giá bán để có được doanh thu lớn nhất.</p>`;
-    const link=(id,label)=>`<button type="button" class="demandLink" data-demand="${id}">${label} ↗</button>`;
     function groupInk(formula, captions) {
       const mark = (tex) => traceTerm('demand-group', tex);
       const rendered = traceMath(formula(mark), true).replaceAll('data-trace="demand-group"', 'data-jump="demand-group"');
@@ -1518,6 +1435,76 @@
       ).join('')}</div>`;
       return `<div class="inkScroll"><div class="inkSheet liveInk demandInk">${labels('north', captions.length > 1 ? [0] : [])}<div class="inkFormula"><div class="eq">${rendered}</div></div>${labels('south', captions.length > 1 ? [1] : [0])}<svg class="inkLines" aria-hidden="true"></svg></div></div>`;
     }
+
+  function guideDiagram(e, j, resolve, text) {
+    const {name, form, notes} = e.steps[j];
+    const line = i => resolve(form.at(i), false);
+    const note = i => text(notes[i]);
+    const diagram = (tex, caption) => groupInk(mark => mark(tex), [caption]);
+    const pair = (left, right, first, second) => groupInk(
+      mark => T`\begin{gathered}${mark(left)}\\${mark(right)}\end{gathered}`, [first, second]);
+    const source = (i, label) => `<button type="button" class="demandLink" data-demand="${i ? 'solution-'+i : 'question-source'}">${label} ↗</button>`;
+    const previous = source(j, j ? 'Bước '+j : 'Đề bài');
+    const given = source(0, 'Đề bài');
+    const stepOf = prefix => e.steps.findIndex(step => step.name.startsWith(prefix))+1;
+    const from = prefix => {
+      const i = stepOf(prefix);
+      return source(i, i ? 'Bước '+i : 'Đề bài');
+    };
+    const tex = t => resolve(t, false);
+    if(name.startsWith('Đọc hệ số và'))
+      return pair(tex(T`Q_D(P)=@a e^{-@k P}`),line(-1),
+        given+' Lấy đạo hàm cả hàm cầu theo P.',note(1));
+    if(name.startsWith('Thế giá'))
+      return groupInk(mark => tex(T`\varepsilon_{yx}(P)=${mark(T`-@m e^{-@k P}`)}\frac{P}{${mark(T`@a e^{-@k P}`)}}`),
+        [previous+' Đặt đạo hàm trước phân số.',given+' Đặt hàm cầu ở mẫu.'])+
+        diagram(line(-1),note(1));
+    if(name.startsWith('Đổi phần'))
+      return pair(line(0),line(1),given+' Giá cũ nhân tỷ lệ tăng để tìm ΔP.',
+        previous+' Thế giá cũ vào đạo hàm, nhân với ΔP.');
+    if(name.startsWith('Lập doanh'))
+      return pair(line(0),line(1),given+' Thế cả hàm cầu vào sau P.',
+        from('Đọc hệ số và')+' Đạo hàm P ở tích đầu, đạo hàm hàm cầu ở tích sau.');
+    if(name.startsWith('Xét dấu'))
+      return pair(tex(T`TR'(P)=0\iff P=@z`),tex(T`TR(@z)=@a\cdot @z\cdot e^{-@k\cdot @z}=\frac{@a\cdot @z}{e}`),
+        previous+' Ghi nghiệm ở hàng P, đặt 0 ngay dưới.', 'Thế nghiệm vào cả hai chữ P của TR. Điền ở đỉnh.');
+    if(name.startsWith('Tìm vectơ'))
+      return pair(line(0),line(2),from('Tìm hai trị')+' '+note(0),note(1));
+    if(name.startsWith('Kết luận hạng') || name.startsWith('Định thức của'))
+      return diagram(line(-1),from('Tìm hai trị')+' '+note(0));
+    if(name.startsWith('Viết hệ'))
+      return diagram(line(-1),'Lấy ba phương trình ở bước 1–3. '+note(0));
+    if(name.startsWith('Thay cột'))
+      return pair(line(0),line(-1),from('Viết hệ')+' '+note(0),note(1));
+    if(name.startsWith('Tính lượng'))
+      return diagram(line(0),given+' '+note(0)+' Thế bộ giá từ '+(stepOf('Chia cho định') ? from('Chia cho định') : from('Thế ngược tìm giá 1'))+'.');
+    if(name.startsWith('Chuẩn hóa'))
+      return pair(line(1),line(2),from('Tìm vectơ riêng thứ 1')+' và '+from('Tìm vectơ riêng thứ 2')+' Bình phương hai tọa độ từng vectơ, cộng rồi lấy căn.',
+        'Chia từng cột cho độ dài vừa tính. Giữ thứ tự cột khi điền trị riêng vào D.');
+    if(name.startsWith('Thặng dư'))
+      return pair(line(1),line(-1),from('Tìm giá tương')+' Đặt lượng ở cận trên. '+note(0),
+        'Thay cận trên vào nguyên hàm rồi trừ giá trị tại 0.');
+    if(name.startsWith('Khử ô'))
+      return diagram(line(0),previous+' '+note(0));
+    if(name.startsWith('Ghép cung'))
+      return pair(line(0),line(1),given+' Đặt cung bằng cầu của cùng sản phẩm.',note(1));
+    if(name.startsWith('Từng phần'))
+      return pair(line(0),line(-1),previous+' '+note(0),note(notes.length-1));
+    if(name.startsWith('Thế J'))
+      return pair(line(0),line(-1),previous+' '+note(0),note(1));
+    if(name.startsWith('Chia cho định'))
+      return diagram(line(0),from('Tính định thức hệ số')+' Đặt định thức hệ số ở mẫu, định thức thay cột tương ứng ở tử. Lặp với hai giá còn lại.');
+    const origin = /^(Tìm đúng|Đổi căn|Đọc hệ số để lập|Thay vô|Cho cung|Tính lượng|Thay tham|Lấy đạo hàm)/.test(name) ? given : previous;
+    const index = /^(Chia cho giai|Đọc hệ số để lập|Nâng lũy)/.test(name) ? 1 : 0;
+    if(form.length > index+1 && notes.length > 1)
+      return pair(line(index),line(-1),origin+' '+note(0),note(notes.length-1));
+    return diagram(line(-1),origin+' '+note(0));
+  }
+  function demandExample() {
+    const m=s=>math(s), demand='1000e^{-0{,}125P}';
+    const rule=T`\varepsilon_{yx}=Q_D'(P_0)\frac{P_0}{Q_D(P_0)},\qquad TR(P)=P\cdot Q_D(P)`;
+    const q=`<p>Cho biết hàm cầu theo giá P của một loại sản phẩm cho bởi</p><div class="eq">${m('Q=D(P)=')}<span id="demandGiven">${m(demand)}</span></div><p>a) Tính hệ số co giãn của cầu theo giá tại <span id="priceGiven">${m('P=16')}</span> và nêu ý nghĩa.</p><p>b) Tìm mức giá bán để có được doanh thu lớn nhất.</p>`;
+    const link=(id,label)=>`<button type="button" class="demandLink" data-demand="${id}">${label} ↗</button>`;
     const arrow = (formula, caption) => groupInk((mark) => mark(formula), [caption]);
     const extra=(title,body)=>`<details class="fwhy"><summary>${title} · không cần chép</summary>${body}</details>`;
     const calc=(formula)=>`<div class="eq demandCalc">${math(formula,true)}</div>`;
@@ -1610,24 +1597,7 @@
   });
   function work(e) {
     if(e.g===1 && e.rank===1)return demandExample();
-    const meta={},origins={};let stage=0;
-    const first = {},
-      slots = [];
-    function mark(tex, tag = true) {
-      return tex.replace(token, (_, key) => {
-        const pair = e.vals[key];
-        if (!pair) throw Error(e.g + ' ' + e.i + ' @' + key);
-        if (!tag) return '{' + pair[0] + '}';
-        const id = 'slot-f' + slots.length;
-        origins[key]??=stage;
-        meta[id]={key,from:origins[key]===0?'Đề bài':origins[key]===stage?'Bước này':'Bước '+origins[key]};
-        slots.push(
-          `<span data-for-slot="${id}" data-from-slot="${first[key] || ''}" data-slot-label="${esc(pair[1])}"></span>`,
-        );
-        first[key] ??= id;
-        return '{' + traceTerm(id, pair[0]) + '}';
-      });
-    }
+    const mark = tex => tex.replace(token, (_, key) => '{' + e.vals[key][0] + '}');
     function text(s, tag = false) {
       return s
         .split('$')
@@ -1641,45 +1611,21 @@
         .split('|')
         .map((v) => '<p>' + text(v, tag) + '</p>')
         .join('');
-    const q = para(e.q, true);
+    const q = para(e.q, false);
     const steps = e.steps
       .map(({ name, lead, form, notes }, j) => {
-        stage=j+1;
-        const heading = para(lead, true);
-        let formulas = form
-          .map((t) => '<div class="eq tapMath">' + traceMath(mark(t), true) + '</div>')
-          .join('');
-        const copy = formulas
-          .replaceAll('eq tapMath', 'eq')
-          .replace(/data-trace="([^"]+)"/g, 'data-jump="$1" tabindex="0" role="button"');
-        if(e.g===1&&e.rank===2)formulas=examInk(j,form,mark,formulas);
-        else {
-          const law=inkRuleFor(name);
-          if(law) formulas='<div class="inkRule"><div class="eq tapMath">'+math(law,true)+'</div></div>'+formulas;
-        }
-        const ns = notes
-          .map(
-            (s) =>
-              '<li>' +
-              s
-                .split('$')
-                .map((v, index) =>
-                  index % 2
-                    ? math(mark(v, false))
-                    : esc(v).replace(token, (_, k) =>
-                        first[k] ? traceButtons([[math(e.vals[k][0]), first[k]]]) : math(e.vals[k][0]),
-                      ),
-                )
-                .join('') +
-              '</li>',
-          )
-          .join('');
-        return `<div class="step samplePower"><div class="stepNo">${j + 1}</div><div class="stepContent"><h4>${name}</h4><div class="stepColumns pair"><div class="paper">${heading}${formulas.replaceAll('class="eq tapMath"', 'class="eq tapMath" tabindex="0" role="button" title="Tra công thức của bước này" data-law="' + j + '"')}</div><div class="explain">${e.g===1&&e.rank===2?notebook(j,first,copy):inkCoach(e,j,copy,meta,ns)}</div></div></div></div>`;
+        const heading = para(lead, false);
+        const law = inkRuleFor(name);
+        const formulas = form.map(t => '<div class="eq tapMath">'+math(mark(t,false),true)+'</div>').join('');
+        const diagrams = guideDiagram(e,j,mark,text);
+        const rule = law ? '<div class="eq">'+math(law,true)+'</div>' : '';
+        const ns = notes.map(note => '<li>'+text(note)+'</li>').join('');
+        return `<div class="step samplePower"><div class="stepNo">${j + 1}</div><div class="stepContent"><h4>${name}</h4><div class="stepColumns pair"><div class="paper" id="solution-${j+1}">${heading}${formulas.replaceAll('class="eq tapMath"', 'class="eq tapMath" tabindex="0" role="button" title="Tra công thức của bước này" data-law="' + j + '"')}</div><div class="explain">${inkCoach(e,j,rule+diagrams,ns)}</div></div></div></div>`;
       })
       .join('');
     return {
       q,
-      steps: steps + '<div hidden>' + slots.join('') + '</div>',
+      steps,
       result: para(e.answer),
       check: para(e.check),
     };
@@ -1725,7 +1671,7 @@
       [
         T`(uv)'=u'v+uv'`,
         T`\Delta Q\approx Q'(P)\Delta P,\quad \Delta P=P\frac{r}{100}`,
-        T`R'=Q+PQ',\qquad R'=0\iff\eta=-1\ (Q>0)`,
+        T`TR'=Q_D+PQ_D',\qquad TR'=0\iff\varepsilon_{yx}=-1\ (Q_D>0)`,
       ],
       [
         T`T_4(x)=f(a)+f'(a)h+\frac{f''(a)}{2!}h^2+\frac{f'''(a)}{3!}h^3+\frac{f^{(4)}(a)}{4!}h^4`,
@@ -1850,14 +1796,14 @@
  <div class="fbox ftop"><h2>Câu ${g} · ${t.name}</h2>${numbers(g, k)}</div>
  <article class="exercise fbox"><div class="fcrumb"><div class="fline"><b>Bài ${k}/15</b> ${badge(e)} ${k <= 5 ? ' <b class="frank">Ưu tiên ' + k + '</b>' : ''}</div><button data-do="saved">${svg('Bookmark', 17)} ${hasItem(e, 'saved') ? 'Đã lưu' : 'Lưu bài'}</button></div>
  <div class="fsrc">${e.real ? 'Nguồn' : 'Dựa trên'} · ${srcLink(e.ref)} ${k === 1 ? ' · ' + number(t.pts, 1) + ' điểm' : ''}</div>
- <div class="problem tracedProblem">${w.q}</div>
+ <div class="problem tracedProblem" id="question-source">${w.q}</div>
  <div class="fnote"><b>Nhận biết.</b> ${w.rule?'Ý a dùng giá 16. Ý b tìm giá bán nên giữ P là ẩn.':t.tip}</div>
  <details class="fwhy"><summary>${k <= 5 ? 'Vì sao xếp ưu tiên ' + k + '?' : 'Căn cứ chọn bài'} </summary><p>${e.why}</p>${k === 1 ? '' : sourcePanel(g)}</details>
  <div class="fline"><button class="fbtn" data-do="solve">Xem lời giải từng bước</button><button class="foutline" data-do="answer">Đáp án nhanh</button></div>
  <div class="result" id="fans" hidden>${w.result}</div>
  <section class="fsolution" hidden><div class="fcrumb"><h3>Trình bày bài thi</h3><label class="switch"><input type="checkbox" id="fnotes" ${memo.notes ? 'checked' : ''}><i></i> Giải thích cách ráp số</label></div>
  <details class="fwhy" open><summary>Công thức cần dùng</summary><div class="eq">${math(w.rule || e.rule, true)}</div><small>Nhấn công thức ở cột trình bày để tra công thức liên quan.</small></details>
- <div class="steps ${memo.notes ? '' : 'noNotes'}"><div class="exampleKey" style="${w.rule?'display:none':''}"><b>Khung cố định</b><strong>Số thay hoặc tính được</strong><span>Nhấn số cam bên phải để phóng to và dò nguồn.</span></div>
+ <div class="steps ${memo.notes ? '' : 'noNotes'}"><div class="exampleKey" style="${w.rule?'display:none':''}"><b>Khung cố định</b><strong>Cụm đang xét</strong><span>Theo mũi tên để xem cách thế cả cụm.</span></div>
  <div class="copyInfo"><b>Trình bày thi</b><span>Giải thích và chỗ lấy số</span></div>${w.steps}</div>
  <div class="result"><h4>Kết luận</h4>${w.result}</div><details class="fwhy"><summary>Kiểm tra nhanh · fx-580VN X</summary>${w.check}${machine(e)}</details>
  <details class="changeExample"><summary>Thử đổi đề · Bài ${alt.rank}</summary>${work(alt).q.replace(/data-trace="[^"]*"/g, '')}<a href="${slug(g, alt.rank)}">Xem cách ráp số của bài này →</a></details></section>
