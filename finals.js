@@ -174,17 +174,36 @@
           T`Thay $\eta(P)$ bằng phân thức ở bước trước. Nhân hai vế với $${f}$ rồi rút gọn.`,
           T`Hệ số trước $b${pow}$ là ${div - 1} + 1 = @d. ${sq ? 'Chia rồi lấy căn dương vì P là giá.' : 'Chia hai vế cho cả hệ số của P.'}`,
         );
-        if (plus)
+        if (plus) {
+          const degree = sq ? 3 : 2;
+          const price = sq ? T`\sqrt{\frac{@a}{3\cdot @b}}` : T`\frac{@a}{2\cdot @b}`;
+          const rootEquation = sq
+            ? T`P^2=\frac{@a}{3\cdot @b}\iff P=P_*=${price}\quad(P\ge0)`
+            : T`P=P_*=${price}`;
           row(
             'Tối đa hóa doanh thu',
-            'Xét doanh thu trên miền giá khả thi.',
+            'Hàm doanh thu là',
             [
-              T`R=P(${f}),\qquad R'=@a-${sq ? 3 : 2}\cdot @b${pow}`,
-              T`R'=0\iff P_*=${sq ? T`\sqrt{\frac{@a}{3\cdot @b}}` : T`\frac{@a}{2\cdot @b}`}`,
+              T`TR(P)=P\cdot Q_D(P)=P(${f})=@a P-@bP^{${degree}}`,
+              T`(P^n)'=nP^{n-1}`,
+              T`\begin{aligned}
+              TR'(P)&=(@a P-@bP^{${degree}})'\\
+              &=@a(P)'-@b(P^{${degree}})'\\
+              &=@a\cdot1-@b\cdot ${degree}P^{${degree}-1}\\
+              &=@a-${degree}\cdot @b${pow}.
+              \end{aligned}`,
+              T`\begin{aligned}
+              TR'(P)=0 &\iff @a-${degree}\cdot @b${pow}=0\\
+              &\iff ${degree}\cdot @b${pow}=@a\\
+              &\iff ${rootEquation}.
+              \end{aligned}`,
+              T`TR'(P)>0\ (0\le P<P_*),\qquad TR'(P)<0\ (P>P_*)`,
             ],
-            'Nhân từng hạng với P trước. Khi đạo hàm, hạ số mũ mới xuống làm hệ số.',
-            'Trước nghiệm dương, phần bị trừ nhỏ hơn @a nên đạo hàm dương. Sau nghiệm thì âm. Vậy doanh thu lớn nhất tại giá vừa tìm.',
+            T`Nhân P vào từng hạng của hàm cầu. Giữ hệ số @a và @b khi lấy đạo hàm từng lũy thừa của P.`,
+            T`Thế $(P)'=1$ và $(P^{${degree}})'=${degree}P^{${degree}-1}$, rồi rút gọn. Đặt đạo hàm bằng 0 để tìm $P_*$.`,
           );
+          book.steps.at(-1).conclusion = T`Vậy doanh thu lớn nhất khi $P=${price}$.`;
+        }
         book.answer = T`Giá cho độ co giãn yêu cầu là $P=${sol}${symbol ? '' : Number.isInteger(opt) ? '=' + opt : '\\approx ' + dec(opt, 4)}$.${plus ? (r === 1 ? ' Đây cũng là giá tối đa hóa doanh thu.' : T` Doanh thu lớn nhất tại $P=\frac{@a}{2\cdot @b}${symbol ? '' : '=' + aa / (2 * bb)}$.`) : ''}`;
       } else {
         const [a, k, p, rate] = {
@@ -1490,6 +1509,8 @@
     if(name.startsWith('Lập doanh'))
       return pair(line(0),line(1),given+' Thế cả hàm cầu vào sau P.',
         from('Đạo hàm của hàm cầu')+' Đạo hàm P ở tích đầu, đạo hàm hàm cầu ở tích sau.');
+    if(name.startsWith('Tối đa hóa'))
+      return diagram(line(0),given+' '+note(0))+diagram(line(2),note(1));
     if(name.startsWith('Xét dấu'))
       return pair(tex(T`TR'(P)=0\iff P=@z`),tex(T`TR(@z)=@a\cdot @z\cdot e^{-@k\cdot @z}=\frac{@a\cdot @z}{e}`),
         previous+' Ghi nghiệm ở hàng P, đặt 0 ngay dưới.', 'Thế nghiệm vào cả hai chữ P của TR. Điền ở đỉnh.');
@@ -1643,7 +1664,7 @@
         const heading = para(lead, false);
         const law = inkRuleFor(name);
         // Keep the source lines intact for the arrows. Some already start with the rule.
-        const inlineRule = /^(Đạo hàm của hàm cầu|Lập doanh thu|Đổi phần|Chia cho giai|Thặng dư|Đọc hệ số để lập|Chia cho định)/.test(name);
+        const inlineRule = /^(Đạo hàm của hàm cầu|Lập doanh thu|Tối đa hóa doanh thu|Đổi phần|Chia cho giai|Thặng dư|Đọc hệ số để lập|Chia cho định)/.test(name);
         const paperLines = law && !inlineRule ? [law, ...form] : form;
         const formulas = paperLines.map(t => '<div class="eq tapMath">'+math(mark(t,false),true)+'</div>').join('');
         const diagrams = guideDiagram(e,j,mark,text);
