@@ -508,7 +508,7 @@
         book.steps.at(-1).paperForm = [T`x_0=@a,\quad f(x)=\sqrt[3]{x+@b}=(x+@b)^{1/3}`];
         row(
           'Đạo hàm và thế tâm',
-          T`Viết đạo hàm theo biến $x$, rồi thế $x=x_0=@a$.`,
+          'Ta có',
           [
             T`f(x_0)=\sqrt[3]{x_0+@b}=\sqrt[3]{@a+@b}=\sqrt[3]{8}=2`,
             T`\begin{aligned}
@@ -525,7 +525,7 @@
             \end{aligned}`,
           ],
           'Hạ số mũ xuống nhân rồi trừ 1 để lấy mũ mới. Đạo hàm của cả cụm x + @b bằng 1.',
-          'Thay cả cụm x + @b bằng 8 từ bước trước. Mũ âm chuyển xuống mẫu và căn bậc ba của 8 bằng 2.',
+          T`Viết đạo hàm theo $x$, rồi thế $x=x_0=@a$. Cụm $x+@b$ thành 8. Mũ âm chuyển xuống mẫu và căn bậc ba của 8 bằng 2.`,
         );
         row(
           'Lập đa thức rồi thay độ lệch',
