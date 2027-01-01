@@ -235,9 +235,9 @@
           T`Kiểm tra trên máy bằng $1\div @k$ để ra giá tối ưu. Thử vào $-@k P$ phải nhận −1. Giá đề cho @p chỉ dùng để khảo sát.`,
         );
         row(
-          'Đọc hệ số và lấy đạo hàm',
-          'Đặt u là số mũ, ta có',
-          [T`u=-@k P\Rightarrow u'=-@k`, T`Q'=@a(-@k)e^{-@k P}=-@m e^{-@k P}`],
+          'Đạo hàm của hàm cầu',
+          'Ta có',
+          [T`Q_D'(P)=\left(@a e^{-@k P}\right)'=@a(-@k)e^{-@k P}=-@m e^{-@k P}`],
           'Lấy @a trước e. Hệ số P trong mũ là âm @k, giữ cả dấu trừ.',
           'Nhân @a với @k được @m. Chép nguyên phần mũ.',
         );
@@ -303,13 +303,22 @@
             T`\eta(@p)=\frac{-@m e^{-@k\cdot @p}}{@a e^{-@k\cdot @p}}\cdot @p=-@k\cdot @p=@v`,
             'Khử cùng một hàm mũ ở tử và mẫu. Kết quả là tỷ số phần trăm thay đổi, khác với số sản phẩm ở ý đầu.',
           );
-        book.answer =
-          (rate
-            ? T`Lượng giảm khoảng ${number((a * k * Math.exp(el) * p * rate) / 100, 2)} sản phẩm.`
-            : T`$\eta(@p)=@v$. Giá tăng 1% thì lượng cầu giảm xấp xỉ ${number(-el, 5)}%.`) +
-          T` ${rate ? '$R(P)=@a P e^{-@k P}$. ' : ''}Doanh thu lớn nhất tại $P=@z$.` +
-          (i === 14 ? T` $\\eta(@p)=@v$.`.replace('\\\\', '\\') : '') +
-          (i === 15 ? T` $R_{\max}=\frac{${a * z}}{e}$.` : '');
+        const demandTitle = rate ? 'Ước lượng mức giảm của lượng cầu' : 'Tính hệ số co giãn và nêu ý nghĩa';
+        const revenueTitle = 'Tìm mức giá để doanh thu lớn nhất';
+        const demandAnswer = rate
+          ? T`Vậy lượng cầu giảm khoảng ${number((a*k*Math.exp(el)*p*rate)/100,2)} sản phẩm.`
+          : T`$\eta(@p)=@v$. Giá tăng 1% thì lượng cầu giảm xấp xỉ ${number(-el,5)}%.`;
+        const revenueAnswer = T`$TR(P)=@a P e^{-@k P}$. Doanh thu lớn nhất tại $P=@z$.` +
+          (i === 15 ? T` $TR_{\max}=\frac{${a*z}}{e}$.` : '');
+        const reversed = i === 11;
+        const demandStep = book.steps[reversed ? 3 : 1];
+        const tableStep = book.steps[reversed ? 2 : 3];
+        book.steps[0].part = 'a) ' + (reversed ? revenueTitle : demandTitle);
+        book.steps[reversed ? 3 : 2].part = 'b) ' + (reversed ? demandTitle : revenueTitle);
+        demandStep.conclusion = demandAnswer;
+        tableStep.conclusion = T`Vậy doanh thu lớn nhất khi $P=@z$.`;
+        book.answer = (reversed ? `a) ${revenueAnswer}|b) ${demandAnswer}` : `a) ${demandAnswer}|b) ${revenueAnswer}`) +
+          (i === 14 ? T` $\eta(@p)=@v$.` : '');
       }
     }
 
@@ -1363,6 +1372,7 @@
       for(const step of item.steps){
         step.form=step.form.map(notation);
         step.lead=notation(step.lead);
+        if(step.conclusion) step.conclusion=notation(step.conclusion);
       }
     }
     item.why =
@@ -1464,9 +1474,9 @@
       return source(i, i ? 'Bước '+i : 'Đề bài');
     };
     const tex = t => resolve(t, false);
-    if(name.startsWith('Đọc hệ số và'))
+    if(name.startsWith('Đạo hàm của hàm cầu'))
       return pair(tex(T`Q_D(P)=@a e^{-@k P}`),line(-1),
-        given+' Lấy đạo hàm cả hàm cầu theo P.',note(1));
+        given+' Lấy đạo hàm theo P. '+math(tex(T`u=-@k P\Rightarrow u'=-@k`)),note(1));
     if(name.startsWith('Thế giá'))
       return groupInk(mark => tex(T`\varepsilon_{yx}(P)=${mark(T`-@m e^{-@k P}`)}\frac{P}{${mark(T`@a e^{-@k P}`)}}`),
         [previous+' Đặt đạo hàm trước phân số.',given+' Đặt hàm cầu ở mẫu.'])+
@@ -1476,7 +1486,7 @@
         previous+' Thế giá cũ vào đạo hàm, nhân với ΔP.');
     if(name.startsWith('Lập doanh'))
       return pair(line(0),line(1),given+' Thế cả hàm cầu vào sau P.',
-        from('Đọc hệ số và')+' Đạo hàm P ở tích đầu, đạo hàm hàm cầu ở tích sau.');
+        from('Đạo hàm của hàm cầu')+' Đạo hàm P ở tích đầu, đạo hàm hàm cầu ở tích sau.');
     if(name.startsWith('Xét dấu'))
       return pair(tex(T`TR'(P)=0\iff P=@z`),tex(T`TR(@z)=@a\cdot @z\cdot e^{-@k\cdot @z}=\frac{@a\cdot @z}{e}`),
         previous+' Ghi nghiệm ở hàng P, đặt 0 ngay dưới.', 'Thế nghiệm vào cả hai chữ P của TR. Điền ở đỉnh.');
@@ -1528,7 +1538,6 @@
     }
     step('a) Đạo hàm của hàm cầu',[
       'Ký hiệu '+m('Q_D(P)=D(P)')+'. Ta có',
-      [null,T`(Ce^u)'=Cu'e^u\qquad(C\text{ là hằng số}).`],
       ['dSlope',T`\begin{aligned}Q_D'(P)&=\left(1000e^{-0{,}125P}\right)'\\
       &=1000(-0{,}125)e^{-0{,}125P}\\
       &=-125e^{-0{,}125P}.\end{aligned}`]
@@ -1626,17 +1635,18 @@
         .join('');
     const q = para(e.q, false);
     const steps = e.steps
-      .map(({ name, lead, form, notes }, j) => {
+      .map(({ name, lead, form, notes, part, conclusion }, j) => {
+        const title = part ? `<h3 class="examPart">${part}</h3>` : '';
         const heading = para(lead, false);
         const law = inkRuleFor(name);
         // Keep the source lines intact for the arrows. Some already start with the rule.
-        const inlineRule = /^(Đổi phần|Chia cho giai|Thặng dư|Đọc hệ số để lập|Chia cho định)/.test(name);
+        const inlineRule = /^(Đạo hàm của hàm cầu|Lập doanh thu|Đổi phần|Chia cho giai|Thặng dư|Đọc hệ số để lập|Chia cho định)/.test(name);
         const paperLines = law && !inlineRule ? [law, ...form] : form;
         const formulas = paperLines.map(t => '<div class="eq tapMath">'+math(mark(t,false),true)+'</div>').join('');
         const diagrams = guideDiagram(e,j,mark,text);
         const rule = law ? '<div class="eq">'+math(law,true)+'</div>' : '';
         const ns = notes.map(note => '<li>'+text(note)+'</li>').join('');
-        return `<div class="step samplePower"><div class="stepNo">${j + 1}</div><div class="stepContent"><h4>${name}</h4><div class="stepColumns pair"><div class="paper" id="solution-${j+1}">${heading}${formulas.replaceAll('class="eq tapMath"', 'class="eq tapMath" tabindex="0" role="button" title="Tra công thức của bước này" data-law="' + j + '"')}</div><div class="explain">${inkCoach(e,j,rule+diagrams,ns)}</div></div></div></div>`;
+        return `${title}<div class="step samplePower"><div class="stepNo">${j + 1}</div><div class="stepContent"><h4>${name}</h4><div class="stepColumns pair"><div class="paper" id="solution-${j+1}">${heading}${formulas.replaceAll('class="eq tapMath"', 'class="eq tapMath" tabindex="0" role="button" title="Tra công thức của bước này" data-law="' + j + '"')}${conclusion ? para(conclusion) : ''}</div><div class="explain">${inkCoach(e,j,rule+diagrams,ns)}</div></div></div></div>`;
       })
       .join('');
     return {

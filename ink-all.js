@@ -1,7 +1,7 @@
 'use strict';
 function inkRuleFor(s) {
   const rules = [
-    [/Đọc hệ số/, T`(Ae^u)'=A\,u'e^u`],
+    [/Đạo hàm của hàm cầu/, T`(Ae^u)'=A\,u'e^u`],
     [/Đạo hàm theo giá/, T`(P^n)'=nP^{n-1},\quad\varepsilon_{yx}=Q_D'(P)\frac{P}{Q_D(P)}`],
     [/co giãn/, T`\varepsilon_{yx}(P_0)=Q_D'(P_0)\frac{P_0}{Q_D(P_0)}`],
     [/Giải ngược/, T`\varepsilon_{yx}(P)=c\iff P Q_D'(P)=cQ_D(P)\quad(Q>0)`],
@@ -57,7 +57,7 @@ function inkCoach(e, j, diagrams, ns) {
   let calc = '',
     how = '';
   if (e.g === 1) {
-    if (name.startsWith('Đọc hệ số và'))
+    if (name.startsWith('Đạo hàm của hàm cầu'))
       calc = `${v('a')} × (−) ${v('k')} = ${num(-v('a')*v('k'))}. Đặt kết quả trước hàm mũ trong đạo hàm.`;
     else if (name.includes('Xét dấu')) {
       const p = v('z'),
