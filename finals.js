@@ -1241,63 +1241,68 @@
                 ? T`Với lượng giao dịch $Q\ge0$, giá bán theo cung là $${S}$ và theo cầu là $${D}$.`
                 : T`Cho hàm cung và hàm cầu của một loại sản phẩm lần lượt là|$S(Q)=${S},\qquad D(Q)=${D}$.`) +
           T`|a) ${i === 12 ? 'Xác định tọa độ E theo thứ tự lượng, giá.' : 'Tìm giá cân bằng và sản lượng cân bằng thị trường.'}|b) Tính thặng dư của ${i === 14 ? 'người tiêu dùng và nhà sản xuất' : 'nhà sản xuất và người tiêu dùng'}.`,
-        T`S(Q_0)=D(Q_0)=P_0,\quad PS=\int_0^{Q_0}(P_0-S)\,dQ,\quad CS=\int_0^{Q_0}(D-P_0)\,dQ`,
+        T`S^{-1}(Q_0)=D^{-1}(Q_0)=P_0,\quad PS=P_0Q_0-\int_0^{Q_0}S^{-1}(Q)\,dQ,\quad CS=\int_0^{Q_0}D^{-1}(Q)\,dQ-P_0Q_0`,
         T`fx-580VN X · MENU → Phương trình/Hàm số → Đa thức → bậc 2. Nhập @l, @t và $-@r$ bằng phím (−). Chọn nghiệm dương @q. Kiểm tra thêm $PS+CS=\int_0^{@q}(D-S)\,dQ=${frac(4 * a * q ** 3 + 3 * b * q * q + 4 * d * q ** 3, 24)}$.`,
       );
       row(
         'Cho cung bằng cầu',
-        'Điều kiện cân bằng với lượng không âm là',
-        [T`${S}=${D}`, T`\iff ${a}Q^2+@t Q+${4 * c}=${h4}-${d}Q^2`, T`\iff @l Q^2+@t Q-@r=0`],
+        'Theo ký hiệu bài giảng, giá cung và giá cầu đã cho theo Q lần lượt là',
+        [
+          T`S^{-1}(Q)=${S},\qquad D^{-1}(Q)=${D}`,
+          T`S^{-1}(Q)=D^{-1}(Q)\iff ${S}=${D}`,
+          T`\iff ${a}Q^2+@t Q+${4 * c}=${h4}-${d}Q^2\iff @l Q^2+@t Q-@r=0`,
+        ],
         T`Nhân cả hai vế với 4 để hết mẫu. Bên cung, $4\cdot @a=${a}$, $4\cdot ${b === 4 ? '1' : '@b'}=@t$, $4\cdot @c=${4 * c}$.`,
         T`Bên cầu, $4\cdot @h=${h4}$, hệ số của $Q^2$ thành $-${d}$. Chuyển sang trái được $${a}+${d}=@l$ và $${4 * c}-${h4}=-@r$.`,
       );
+      book.steps.at(-1).part = 'a) Tìm giá và sản lượng cân bằng';
       row(
         'Giải phương trình bậc hai',
         'Tính biệt thức và xét hai nghiệm.',
         [
-          T`\Delta=@t^2-4\cdot @l\cdot(-@r)=${disc},\quad\sqrt{\Delta}=@s`,
-          T`Q=\frac{-@t\pm\sqrt{ @t^2-4\cdot @l\cdot(-@r)}}{2\cdot @l}=\frac{-@t\pm @s}{2\cdot @l}\Rightarrow Q=@q\ \text{hoặc}\ Q=${frac(-b - s, 2 * l)}`,
+          T`\Delta=@t^2-4\cdot @l\cdot(-@r)=${disc},\qquad Q=\frac{-@t\pm\sqrt{\Delta}}{2\cdot @l}=\frac{-@t\pm @s}{2\cdot @l}`,
+          T`Q=@q\ \text{hoặc}\ Q=${frac(-b - s, 2 * l)}<0\ \text{(loại)}.`,
         ],
         'Hệ số trước Q² là @l, trước Q là @t, hằng số là âm @r. Khi nhân hai dấu trừ, tích thành dương.',
         T`Dấu cộng cho $${s - b}\div ${2 * l}=@q$. Dấu trừ cho lượng âm nên loại.`,
       );
       row(
         'Tìm giá tương ứng',
-        'Nhận lượng dương và thay vào cầu.',
+        'Nhận nghiệm không âm làm sản lượng cân bằng.',
         [
-          T`Q_0=@q,\quad P_0=D(@q)=@h-${d === 4 ? '' : '@d\\cdot '}@q^2=@p`,
-          T`S(@q)=@a\cdot @q^2+${b === 4 ? '' : '@b\\cdot '}@q+@c=@p`,
+          T`Q_0=@q,\qquad P_0=D^{-1}(Q_0)=D^{-1}(@q)=@h-${d === 4 ? '' : '@d\\cdot '}(@q)^2=@p`,
+          T`(P_0,Q_0)=(@p,@q)`,
         ],
-        'Thay @q vào từng Q. Bình phương trước, nhân hệ số sau. Cung và cầu phải cho cùng một giá @p.',
+        T`Thay @q vào Q trong hàm cầu. Kiểm lại bằng hàm cung $S^{-1}(@q)=@a\cdot(@q)^2+@b\cdot @q+@c=@p$.`,
       );
       const psRow = () =>
         row(
           'Thặng dư nhà sản xuất',
-          'Diện tích phía trên đường cung và dưới giá cân bằng là',
+          'Thặng dư sản xuất là',
           [
-            T`PS=\int_0^{Q_0}(P_0-S(Q))\,dQ`,
-            T`=\int_0^{@q}[@p-(${S})]\,dQ`,
-            T`=\int_0^{@q}(@m-@a Q^2-${b === 4 ? '' : '@b'}Q)\,dQ`,
-            T`=\left[@m Q-${frac(a, 12)}Q^3-${frac(b, 8)}Q^2\right]_0^{@q}`,
-            T`=\left(@m\cdot @q-${frac(a,12)}\cdot(@q)^3-${frac(b,8)}\cdot(@q)^2\right)-0=@u`,
+            T`PS=P_0Q_0-\int_0^{Q_0}S^{-1}(Q)\,dQ`,
+            T`=@p\cdot @q-\int_0^{@q}\left(${S}\right)\,dQ`,
+            T`=@p\cdot @q-\left[${frac(a,12)}Q^3+${frac(b,8)}Q^2+@c Q\right]_0^{@q}`,
+            T`=@p\cdot @q-\left(${frac(a,12)}\cdot(@q)^3+${frac(b,8)}\cdot(@q)^2+@c\cdot @q-0\right)=@u`,
           ],
-          'Cận trên @q là lượng. Đặt giá @p trước dấu trừ. Mở ngoặc phải đổi dấu tất cả hạng của cung. Phần hằng còn @p trừ @c bằng @m.',
+          'Đặt tích giá @p nhân lượng @q trước dấu trừ. Trong tích phân dùng hàm cung và cận từ 0 đến lượng @q.',
           T`Tăng số mũ thêm 1 rồi chia cho số mũ mới. $@a\div3=${frac(a, 12)}$, $${b === 4 ? '1' : '@b'}\div2=${frac(b, 8)}$.`,
           T`Ở cận trên, $@q^3=${q ** 3}$ và $@q^2=${q * q}$. Cận dưới 0 làm cả ba hạng bằng 0.`,
         );
       const csRow = () =>
         row(
           'Thặng dư người tiêu dùng',
-          'Diện tích dưới đường cầu và trên giá cân bằng là',
+          'Thặng dư tiêu dùng là',
           [
-            T`CS=\int_0^{Q_0}(D(Q)-P_0)\,dQ`,
-            T`=\int_0^{@q}(${D}-@p)\,dQ=\int_0^{@q}(@w-${d === 4 ? '' : '@d'}Q^2)\,dQ`,
-            T`=\left[@w Q-${frac(d, 12)}Q^3\right]_0^{@q}`,
-            T`=\left(@w\cdot @q-${frac(d,12)}\cdot(@q)^3\right)-0=@v`,
+            T`CS=\int_0^{Q_0}D^{-1}(Q)\,dQ-P_0Q_0`,
+            T`=\int_0^{@q}\left(${D}\right)\,dQ-@p\cdot @q`,
+            T`=\left[@h Q-${frac(d,12)}Q^3\right]_0^{@q}-@p\cdot @q`,
+            T`=\left(@h\cdot @q-${frac(d,12)}\cdot(@q)^3-0\right)-@p\cdot @q=@v`,
           ],
-          'Đường cầu nằm trên nên viết cầu trước. Lấy @h trừ @p còn @w.',
+          'Dùng hàm cầu dưới dấu tích phân. Tính từ 0 đến lượng @q rồi trừ tích giá @p nhân lượng @q.',
           T`Chia hệ số ${d === 4 ? '1' : '@d'} cho 3 để được $${frac(d, 12)}$. Thay @q vào Q và trừ giá trị ở 0.`,
         );
+      const surplusStart = book.steps.length;
       if (i === 14) {
         csRow();
         psRow();
@@ -1305,6 +1310,7 @@
         psRow();
         csRow();
       }
+      book.steps[surplusStart].part = 'b) Tính thặng dư';
       book.answer = T`$Q_0=@q,\ P_0=@p,\ PS=@u,\ CS=@v$.`;
       book.audit = { a, b, c, d, q, p4, h4, ps, cs };
     }
@@ -1680,9 +1686,19 @@
           from('Tìm vectơ riêng thứ 1')+' Trị riêng ứng với cột thứ nhất của P.',
           from('Tìm vectơ riêng thứ 2')+' Trị riêng ứng với cột thứ hai của P.',
         ]);
-    if(name.startsWith('Thặng dư'))
-      return pair(line(1),line(-1),from('Tìm giá tương')+' Đặt lượng ở cận trên. '+note(0),
-        'Thay cận trên vào nguyên hàm rồi trừ giá trị tại 0.');
+    if(name.startsWith('Thặng dư')) {
+      const producer = name.includes('sản xuất');
+      return groupInk(mark => tex(T`${producer ? 'PS=' + mark(T`@p\cdot @q`) + '-' : 'CS='}
+        ${mark(form[1].slice(form[1].indexOf('\\int'), producer ? undefined : form[1].lastIndexOf('-@p')))}
+        ${producer ? '' : '-' + mark(T`@p\cdot @q`)}`),
+        producer
+          ? [from('Tìm giá tương')+' Tích giá cân bằng nhân sản lượng cân bằng.',
+            from('Cho cung')+' Dùng hàm giá cung. Cận trên là lượng cân bằng.']
+          : [from('Cho cung')+' Dùng hàm giá cầu. Cận trên là lượng cân bằng.',
+            from('Tìm giá tương')+' Tích giá cân bằng nhân sản lượng cân bằng.'])+
+        diagram(line(2), 'Lấy nguyên hàm từng hạng. '+note(1))+
+        diagram(line(-1), 'Thay lượng cân bằng vào mỗi Q trong nguyên hàm. Trừ giá trị tại 0.');
+    }
     if(name.startsWith('Khử ô') || name.startsWith('Đổi chỗ hai dòng')) {
       const transform = form[0].match(/^(.*?)\\xrightarrow\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}(.*)$/);
       if (transform) {
@@ -1833,7 +1849,8 @@
         const law = inkRuleFor(name);
         // Keep the source lines intact for the arrows. Some already start with the rule.
         const inlineRule = /^(Đổi căn|Đạo hàm và thế tâm|Lấy đạo hàm tại 0|Đạo hàm của hàm cầu|Lập doanh thu|Tối đa hóa doanh thu|Đổi phần|Chia cho giai|Lập đa thức|Tìm x trước|Thặng dư|Đọc hệ số để lập|Chia cho định)/.test(name);
-        const paperLines = paperForm ?? (law && !inlineRule && e.g !== 3 ? [law, ...form] : form);
+        const paperLines = paperForm ?? (law && !inlineRule && e.g !== 3 &&
+          (e.g !== 5 || name === 'Giải phương trình bậc hai') ? [law, ...form] : form);
         const formulas = paperLines.map(t => '<div class="eq tapMath">'+math(mark(t,false),true)+'</div>').join('');
         const diagrams = guideDiagram(e,j,mark,text);
         const rule = law ? '<div class="eq">'+math(law,true)+'</div>' : '';
