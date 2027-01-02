@@ -1434,67 +1434,68 @@
         );
       row(
         'Thay vô cực bằng cận hữu hạn',
-        'Với x > 0, đặt',
+        'Với b > 0, đặt',
         [
-          T`F(x)=\int_0^x ${E('t')}${C('t')}\,\mathrm dt,\quad G(x)=\int_0^x ${E('t')}${S('t')}\,\mathrm dt`,
-          T`I=\lim_{x\to+\infty}\int_0^x ${k === 1 ? '' : '@k '}${E('t')}${C('t')}\,\mathrm dt
-          =${k === 1 ? '' : '@k '} \lim_{x\to+\infty}F(x)`,
+          T`I_1=\int_0^b ${E('x')}${C('x')}\,\mathrm dx,\quad I_2=\int_0^b ${E('x')}${S('x')}\,\mathrm dx`,
+          T`I=\lim_{b\to+\infty}\int_0^b ${k === 1 ? '' : '@k '}${E('x')}${C('x')}\,\mathrm dx
+          =${k === 1 ? '' : '@k '} \lim_{b\to+\infty}I_1`,
         ],
-        T`Đọc $a=@a$ từ mũ âm, $b=@b$ từ góc của cos. Nếu t đứng một mình thì hệ số là 1. ${k > 1 ? 'Đưa @k ra ngoài vì đó là hằng số.' : 'Trước tích không ghi gì tức hệ số là 1.'}`,
-        'Dùng x làm cận trên hữu hạn và t làm biến lấy tích phân, như Định nghĩa 3.4. G(x) là tích phân phụ có sin để thế lại khi tính F(x).',
+        T`Hệ số trong mũ âm là @a. Hệ số của x trong góc cos là @b. Nếu x đứng một mình thì hệ số là 1. ${k > 1 ? 'Đưa @k ra ngoài vì đó là hằng số.' : 'Trước tích không ghi gì tức hệ số là 1.'}`,
+        'Dùng b làm cận trên hữu hạn, x làm biến lấy tích phân. I₂ là tích phân phụ có sin, dùng để tính I₁.',
       );
       row(
         'Từng phần lần 1',
-        'Chọn hàm lượng giác làm u, phần mũ làm dv.',
+        'Đặt',
         [
-          T`u=${C('t')},\quad du=-@b ${S('t')}\,\mathrm dt`,
-          T`dv=${E('t')}\,\mathrm dt,\quad v=-\frac{1}{@a}${E('t')}`,
-          T`F(x)=\left.uv\right|_0^x-\int_0^x v\,du`,
-          T`F(x)=\left[-\frac{${E('t')}${C('t')}}{@a}\right]_0^x-\frac{@b}{@a}G(x)`,
-          T`F(x)=-\frac{${E('x')}${C('x')}}{@a}+\frac{e^{-@a\cdot0}\cos(@b\cdot0)}{@a}-\frac{@b}{@a}G(x)`,
-          T`F(x)=\frac{1-${E('x')}${C('x')}}{@a}-\frac{@b}{@a}G(x)`,
+          T`u=${C('x')},\quad du=-@b ${S('x')}\,\mathrm dx`,
+          T`dv=${E('x')}\,\mathrm dx,\quad v=-\frac{1}{@a}${E('x')}`,
+          T`I_1=\left.uv\right|_0^b-\int_0^b v\,du`,
+          T`I_1=\left[-\frac{${E('x')}${C('x')}}{@a}\right]_0^b-\frac{@b}{@a}I_2`,
+          T`I_1=-\frac{${E('b')}${C('b')}}{@a}+\frac{e^{-@a\cdot0}\cos(@b\cdot0)}{@a}-\frac{@b}{@a}I_2`,
+          T`I_1=\frac{1-${E('b')}${C('b')}}{@a}-\frac{@b}{@a}I_2`,
         ],
         'Nhất log, nhì đa, tam lượng, tứ mũ. Lượng giác đứng trước mũ nên chọn cos làm u. Đạo hàm cos có dấu trừ, nhân thêm @b.',
-        'Nguyên hàm mũ phải chia cho âm @a. Hai dấu âm của v và du nhân thành dương. Công thức uv trừ tích phân nên trước G(x) còn dấu trừ.',
+        'Nguyên hàm mũ phải chia cho âm @a. Hai dấu âm của v và du nhân thành dương. Công thức uv trừ tích phân nên trước I₂ còn dấu trừ.',
         'Cận dưới có e mũ 0 và cos 0 đều bằng 1. Trừ giá trị âm ở cận dưới làm tử xuất hiện +1.',
       );
       row(
         'Từng phần lần 2',
-        'Tương tự với tích phân chứa sin,',
+        'Tính I₂. Đặt',
         [
-          T`u=${S('t')},\quad du=@b ${C('t')}\,\mathrm dt,\qquad dv=${E('t')}\,\mathrm dt,\quad v=-\frac{${E('t')}}{@a}`,
-          T`G(x)=\left.uv\right|_0^x-\int_0^x v\,du`,
-          T`G(x)=\left[-\frac{${E('t')}${S('t')}}{@a}\right]_0^x+\frac{@b}{@a}F(x)`,
-          T`G(x)=-\frac{${E('x')}${S('x')}}{@a}+\frac{e^{-@a\cdot0}\sin(@b\cdot0)}{@a}+\frac{@b}{@a}F(x)`,
-          T`G(x)=-\frac{${E('x')}${S('x')}}{@a}+\frac{@b}{@a}F(x)`,
+          T`u=${S('x')},\quad du=@b ${C('x')}\,\mathrm dx,\qquad dv=${E('x')}\,\mathrm dx,\quad v=-\frac{${E('x')}}{@a}`,
+          T`I_2=\left.uv\right|_0^b-\int_0^b v\,du`,
+          T`I_2=\left[-\frac{${E('x')}${S('x')}}{@a}\right]_0^b+\frac{@b}{@a}I_1`,
+          T`I_2=-\frac{${E('b')}${S('b')}}{@a}+\frac{e^{-@a\cdot0}\sin(@b\cdot0)}{@a}+\frac{@b}{@a}I_1`,
+          T`I_2=-\frac{${E('b')}${S('b')}}{@a}+\frac{@b}{@a}I_1`,
         ],
-        'Đạo hàm sin cho cos dương. Nhân v âm rồi trừ đi nên trước F(x) là dấu cộng.',
-        'Cận dưới chứa sin 0 bằng 0, không còn hạng tự do. F(x) xuất hiện lại thì dừng từng phần.',
+        'Đạo hàm sin cho cos dương. Nhân v âm rồi trừ đi nên trước I₁ là dấu cộng.',
+        'Cận dưới chứa sin 0 bằng 0, không còn hạng tự do. I₁ xuất hiện lại thì dừng từng phần.',
       );
       row(
-        'Thế G(x) và gom F(x)',
-        'Thế biểu thức thứ hai vào biểu thức thứ nhất.',
+        'Thế I₂ vào I₁',
+        'Thế I₂ vào biểu thức của I₁.',
         [
-          T`F(x)=\frac{1-${E('x')}${C('x')}}{@a}-\frac{@b}{@a}\left(-\frac{${E('x')}${S('x')}}{@a}+\frac{@b}{@a}F(x)\right)`,
-          T`@a^2 F(x)=@a-@a ${E('x')}${C('x')}+@b ${E('x')}${S('x')}-@b^2 F(x)`,
-          T`(@a^2+@b^2)F(x)=@a+${E('x')}(@b ${S('x')}-@a ${C('x')})`,
-          T`@a^2+@b^2=@s,\quad @s F(x)=@a+${E('x')}(@b ${S('x')}-@a ${C('x')})`,
+          T`I_1=\frac{1-${E('b')}${C('b')}}{@a}-\frac{@b}{@a}\left(-\frac{${E('b')}${S('b')}}{@a}+\frac{@b}{@a}I_1\right)`,
+          T`@a^2 I_1=@a-@a ${E('b')}${C('b')}+@b ${E('b')}${S('b')}-@b^2 I_1`,
+          T`(@a^2+@b^2)I_1=@a+${E('b')}(@b ${S('b')}-@a ${C('b')})`,
+          T`@a^2+@b^2=@s,\quad @s I_1=@a+${E('b')}(@b ${S('b')}-@a ${C('b')})`,
         ],
-        'Thay cả biểu thức G(x) vào trong ngoặc. Nhân hai vế với bình phương @a để khử mẫu.',
-        'Âm nhân âm cho hạng sin dương. Chuyển hạng có F(x) ở cuối sang trái thì cộng thêm bình phương @b.',
+        'Thay cả biểu thức I₂ vào trong ngoặc. Nhân hai vế với bình phương @a để khử mẫu.',
+        'Âm nhân âm cho hạng sin dương. Chuyển hạng có I₁ ở cuối sang trái thì cộng thêm bình phương @b.',
       );
       const combineStep = book.steps.at(-1);
-      combineStep.paperForm = [combineStep.form[0], combineStep.form[2], combineStep.form[3]];
+      combineStep.form.push(T`I_1=\frac{1}{@s}\left(@a+${E('b')}(@b ${S('b')}-@a ${C('b')})\right)`);
+      combineStep.paperForm = [combineStep.form[0], combineStep.form[2], combineStep.form.at(-1)];
       row(
         'Lấy giới hạn',
         'Vì sin và cos bị chặn, ta có',
         [
-          T`0\le \left|${E('x')}(@b ${S('x')}-@a ${C('x')})\right|
-          \le (@a+@b)${E('x')}\xrightarrow[x\to+\infty]{}0`,
-          T`\lim_{x\to+\infty}F(x)=\frac1{@s}\left(@a+\lim_{x\to+\infty}${E('x')}(@b ${S('x')}-@a ${C('x')})\right)=\frac{@a}{@s}`,
+          T`0\le \left|${E('b')}(@b ${S('b')}-@a ${C('b')})\right|
+          \le (@a+@b)${E('b')}\xrightarrow[b\to+\infty]{}0`,
+          T`\lim_{b\to+\infty}I_1=\frac1{@s}\left(@a+\lim_{b\to+\infty}${E('b')}(@b ${S('b')}-@a ${C('b')})\right)=\frac{@a}{@s}`,
           ...(k === 1
-            ? [T`I=\lim_{x\to+\infty}F(x)=@r`]
-            : [T`I=@k\lim_{x\to+\infty}F(x)=@k\cdot\frac{@a}{@s}=@r`]),
+            ? [T`I=\lim_{b\to+\infty}I_1=@r`]
+            : [T`I=@k\lim_{b\to+\infty}I_1=@k\cdot\frac{@a}{@s}=@r`]),
         ],
         'Giá trị tuyệt đối của sin và cos không vượt 1. Nhân với hàm mũ giảm về 0 thì cả cụm về 0.',
         'Vế phải chỉ còn @a. Chia cho tổng @s' +
@@ -1805,23 +1806,23 @@
       const first = name.endsWith('1');
       return pair(line(0),line(first ? 1 : 2),from('Thay vô')+' '+note(0),
         'Thế cả cụm u, v và du vào công thức từng phần.')+
-        groupInk(mark => T`\left.uv\right|_0^x=${mark('u(x)v(x)')}-${mark('u(0)v(0)')}`, [
-          'Thế cận trên x vào cả u và v.',
+        groupInk(mark => T`\left.uv\right|_0^b=${mark('u(b)v(b)')}-${mark('u(0)v(0)')}`, [
+          'Thế cận trên b vào cả u và v.',
           'Thế cận dưới 0 vào cả u và v. '+note(notes.length-1),
         ])+
         diagram(line(-2), 'Hai giá trị tại cận sau khi thế.');
     }
-    if(name.startsWith('Thế G')) {
+    if(name.startsWith('Thế I₂')) {
       const expression = form[0].match(/^(.*?)\\left\((.*)\\right\)$/);
       if (expression) {
         const [, prefix, replacement] = expression;
         return groupInk(mark => tex(T`${prefix}\left(${mark(replacement)}\right)`), [
-          from('Từng phần lần 2')+' Thế nguyên biểu thức của G(x) vào ngoặc.',
+          from('Từng phần lần 2')+' Thế nguyên biểu thức của I₂ vào ngoặc.',
         ])+diagram(line(1),note(1));
       }
     }
     if(name.startsWith('Lấy giới hạn'))
-      return pair(line(0),line(-1),from('Thế G')+' Cả cụm mũ nhân lượng giác tiến về 0.',from('Thay vô')+' Dùng công thức liên hệ giữa I và giới hạn của F(x).');
+      return pair(line(0),line(-1),from('Thế I₂')+' Cả cụm mũ nhân lượng giác tiến về 0.',from('Thay vô')+' Dùng công thức liên hệ giữa I và giới hạn của I₁.');
     if(name.startsWith('Chia cho định'))
       return [1,2,3].map(i =>
         groupInk(mark => tex(T`P_${i}=\frac{\Delta_${i}}{\Delta}
@@ -1963,7 +1964,7 @@
             : T`\det M=\sum_{i=1}^{3}m_{ij}(-1)^{i+j}\det M_{ij}`)
           : inkRuleFor(name);
         // Keep the source lines intact for the arrows. Some already start with the rule.
-        const inlineRule = /^(Đổi căn|Đạo hàm và thế tâm|Lấy đạo hàm tại 0|Đạo hàm của hàm cầu|Lập doanh thu|Tối đa hóa doanh thu|Đổi phần|Chia cho giai|Lập đa thức|Tìm x trước|Thặng dư|Đọc hệ số để lập|Chia cho định|Từng phần|Thế G|Lấy giới hạn)/.test(name);
+        const inlineRule = /^(Đổi căn|Đạo hàm và thế tâm|Lấy đạo hàm tại 0|Đạo hàm của hàm cầu|Lập doanh thu|Tối đa hóa doanh thu|Đổi phần|Chia cho giai|Lập đa thức|Tìm x trước|Thặng dư|Đọc hệ số để lập|Chia cho định|Từng phần|Thế I₂|Lấy giới hạn)/.test(name);
         const paperLines = paperForm ?? (law && !inlineRule && e.g !== 3 &&
           (e.g !== 5 || name === 'Giải phương trình bậc hai') ? [law, ...form] : form);
         const formulas = paperLines.map(t => '<div class="eq tapMath">'+math(mark(t,false),true)+'</div>').join('');

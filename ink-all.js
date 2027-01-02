@@ -35,9 +35,9 @@ function inkRuleFor(s) {
     [/Tìm giá tương/, T`P_0=D^{-1}(Q_0)=S^{-1}(Q_0)`],
     [/Thặng dư/, T`\int_0^{Q_0}Q^n\,dQ=\left[\frac{Q^{n+1}}{n+1}\right]_0^{Q_0}\quad(n\ne-1)`],
     [/Nhận ra/, T`1/e^u=e^{-u},\quad\cos(-u)=\cos u`],
-    [/Thay vô/, T`F(x)=\int_0^x f(t)\,\mathrm dt,\quad\int_0^\infty f(t)\,\mathrm dt=\lim_{x\to+\infty}F(x)`],
-    [/Từng phần/, T`\int_0^x u\,dv=\left.uv\right|_0^x-\int_0^x v\,du`],
-    [/Lấy giới/, T`\lim_{x\to+\infty}e^{-ax}=0\ (a>0)\quad(a>0),\quad|\sin bt|,|\cos bt|\le1`],
+    [/Thay vô/, T`I_1=\int_0^b f(x)\,\mathrm dx,\quad\int_0^\infty f(x)\,\mathrm dx=\lim_{b\to+\infty}I_1`],
+    [/Từng phần/, T`\int_0^b u\,dv=\left.uv\right|_0^b-\int_0^b v\,du`],
+    [/Lấy giới/, T`\lim_{b\to+\infty}e^{-ab}=0\ (a>0)\quad(a>0),\quad|\sin bt|,|\cos bt|\le1`],
   ];
   return (
     s.startsWith('Đọc hệ số để lập')
