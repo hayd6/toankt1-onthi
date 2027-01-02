@@ -1432,76 +1432,47 @@
             15: 'Lũy thừa của lũy thừa thì nhân số mũ. Hai nhân 2x được 4x. Đưa từ mẫu lên tử thành e mũ âm 4x.',
           }[i],
         );
+      const ex=E('x'), eb=E('b'), cb=C('b'), sb=S('b');
+      const div=t=>a===1?t:T`\frac{${t}}{@a}`;
+      const factor=b===a?'':a===1?'@b ':T`\frac{@b}{@a}`;
+      const scale=k===1?'':'@k ';
+      const sinInt=T`\int_0^b ${ex}${S('x')}\,dx`;
+      const first=a===1?T`1-${eb}${cb}`:div(T`1-${eb}${cb}`);
+      const second=T`-${div(eb+sb)}+${factor}I_1`;
+      const rhs=T`${a}-${a===1?'':'@a '}${eb}${cb}+${b===1?'':'@b '}${eb}${sb}`;
       row(
-        'Thay vô cực bằng cận hữu hạn',
-        'Với b > 0, đặt',
-        [
-          T`I_1=\int_0^b ${E('x')}${C('x')}\,\mathrm dx,\quad I_2=\int_0^b ${E('x')}${S('x')}\,\mathrm dx`,
-          T`I=\lim_{b\to+\infty}\int_0^b ${k === 1 ? '' : '@k '}${E('x')}${C('x')}\,\mathrm dx
-          =${k === 1 ? '' : '@k '} \lim_{b\to+\infty}I_1`,
-        ],
-        T`Hệ số trong mũ âm là @a. Hệ số của x trong góc cos là @b. Nếu x đứng một mình thì hệ số là 1. ${k > 1 ? 'Đưa @k ra ngoài vì đó là hằng số.' : 'Trước tích không ghi gì tức hệ số là 1.'}`,
-        'Dùng b làm cận trên hữu hạn, x làm biến lấy tích phân. I₂ là tích phân phụ có sin, dùng để tính I₁.',
+        'Thay vô cực bằng cận hữu hạn','Với b > 0, đặt',
+        [T`I_1=\int_0^b ${ex}${C('x')}\,dx`,T`I=${scale}\lim_{b\to+\infty}I_1`],
+        'Giữ cận dưới 0, thay cận trên vô cực bằng b.',
+        k===1?'Tính xong I₁ mới lấy giới hạn.':'Đưa @k ra ngoài. Nhớ nhân lại ở dòng cuối.',
       );
-      row(
-        'Từng phần lần 1',
-        'Đặt',
-        [
-          T`u=${C('x')},\quad du=-@b ${S('x')}\,\mathrm dx`,
-          T`dv=${E('x')}\,\mathrm dx,\quad v=-\frac{1}{@a}${E('x')}`,
-          T`I_1=\left.uv\right|_0^b-\int_0^b v\,du`,
-          T`I_1=\left[-\frac{${E('x')}${C('x')}}{@a}\right]_0^b-\frac{@b}{@a}I_2`,
-          T`I_1=-\frac{${E('b')}${C('b')}}{@a}+\frac{e^{-@a\cdot0}\cos(@b\cdot0)}{@a}-\frac{@b}{@a}I_2`,
-          T`I_1=\frac{1-${E('b')}${C('b')}}{@a}-\frac{@b}{@a}I_2`,
-        ],
-        'Nhất log, nhì đa, tam lượng, tứ mũ. Lượng giác đứng trước mũ nên chọn cos làm u. Đạo hàm cos có dấu trừ, nhân thêm @b.',
-        'Nguyên hàm mũ phải chia cho âm @a. Hai dấu âm của v và du nhân thành dương. Công thức uv trừ tích phân nên trước I₂ còn dấu trừ.',
-        'Cận dưới có e mũ 0 và cos 0 đều bằng 1. Trừ giá trị âm ở cận dưới làm tử xuất hiện +1.',
-      );
-      row(
-        'Từng phần lần 2',
-        'Tính I₂. Đặt',
-        [
-          T`u=${S('x')},\quad du=@b ${C('x')}\,\mathrm dx,\qquad dv=${E('x')}\,\mathrm dx,\quad v=-\frac{${E('x')}}{@a}`,
-          T`I_2=\left.uv\right|_0^b-\int_0^b v\,du`,
-          T`I_2=\left[-\frac{${E('x')}${S('x')}}{@a}\right]_0^b+\frac{@b}{@a}I_1`,
-          T`I_2=-\frac{${E('b')}${S('b')}}{@a}+\frac{e^{-@a\cdot0}\sin(@b\cdot0)}{@a}+\frac{@b}{@a}I_1`,
-          T`I_2=-\frac{${E('b')}${S('b')}}{@a}+\frac{@b}{@a}I_1`,
-        ],
-        'Đạo hàm sin cho cos dương. Nhân v âm rồi trừ đi nên trước I₁ là dấu cộng.',
-        'Cận dưới chứa sin 0 bằng 0, không còn hạng tự do. I₁ xuất hiện lại thì dừng từng phần.',
-      );
-      row(
-        'Thế I₂ vào I₁',
-        'Thế I₂ vào biểu thức của I₁.',
-        [
-          T`I_1=\frac{1-${E('b')}${C('b')}}{@a}-\frac{@b}{@a}\left(-\frac{${E('b')}${S('b')}}{@a}+\frac{@b}{@a}I_1\right)`,
-          T`@a^2 I_1=@a-@a ${E('b')}${C('b')}+@b ${E('b')}${S('b')}-@b^2 I_1`,
-          T`(@a^2+@b^2)I_1=@a+${E('b')}(@b ${S('b')}-@a ${C('b')})`,
-          T`@a^2+@b^2=@s,\quad @s I_1=@a+${E('b')}(@b ${S('b')}-@a ${C('b')})`,
-        ],
-        'Thay cả biểu thức I₂ vào trong ngoặc. Nhân hai vế với bình phương @a để khử mẫu.',
-        'Âm nhân âm cho hạng sin dương. Chuyển hạng có I₁ ở cuối sang trái thì cộng thêm bình phương @b.',
-      );
-      const combineStep = book.steps.at(-1);
-      combineStep.form.push(T`I_1=\frac{1}{@s}\left(@a+${E('b')}(@b ${S('b')}-@a ${C('b')})\right)`);
-      combineStep.paperForm = [combineStep.form[0], combineStep.form[2], combineStep.form.at(-1)];
-      row(
-        'Lấy giới hạn',
-        'Vì sin và cos bị chặn, ta có',
-        [
-          T`0\le \left|${E('b')}(@b ${S('b')}-@a ${C('b')})\right|
-          \le (@a+@b)${E('b')}\xrightarrow[b\to+\infty]{}0`,
-          T`\lim_{b\to+\infty}I_1=\frac1{@s}\left(@a+\lim_{b\to+\infty}${E('b')}(@b ${S('b')}-@a ${C('b')})\right)=\frac{@a}{@s}`,
-          ...(k === 1
-            ? [T`I=\lim_{b\to+\infty}I_1=@r`]
-            : [T`I=@k\lim_{b\to+\infty}I_1=@k\cdot\frac{@a}{@s}=@r`]),
-        ],
-        'Giá trị tuyệt đối của sin và cos không vượt 1. Nhân với hàm mũ giảm về 0 thì cả cụm về 0.',
-        'Vế phải chỉ còn @a. Chia cho tổng @s' +
-          (k === 1 ? '.' : ' rồi nhân lại @k đã đưa ra ở đầu.') +
-          ' Giới hạn hữu hạn nên tích phân hội tụ.',
-      );
+      const dv=T`dv=${ex}\,dx\Rightarrow v=-${div(ex)}`;
+      row('Từng phần lần 1','Đặt',
+        [T`u=${C('x')}\Rightarrow du=-${b===1?'':'@b '}${S('x')}\,dx`,dv,
+         T`I_1=\left[-${div(ex+C('x'))}\right]_0^b-${factor}${sinInt}`,
+         T`I_1=${first}-${factor}${sinInt}`],
+        'Đạo hàm cos ra −sin, nhân thêm @b. Lấy nguyên hàm của mũ bằng cách chia cho −@a.',
+        'Cận dưới có cos 0 = 1 và e mũ 0 = 1. Trừ giá trị tại 0 nên xuất hiện dấu cộng.');
+      book.steps.at(-1).paperForm=[...book.steps.at(-1).form.slice(0,3),
+        T`=${first}-${factor}I_2,\qquad I_2=${sinInt}`];
+      row('Từng phần lần 2','Đặt',
+        [T`u=${S('x')}\Rightarrow du=${b===1?'':'@b '}${C('x')}\,dx`,dv,
+         T`I_2=\left[-${div(ex+S('x'))}\right]_0^b+${factor}I_1`,
+         T`I_2=${second}`],
+        'I₂ chỉ là tên của tích phân sin còn lại. Giữ dv như lần đầu, đổi u thành sin.',
+        'Sin 0 bằng 0. Tích phân cos vừa xuất hiện chính là I₁ ban đầu.');
+      row('Thế I₂ vào I₁','Thay vào biểu thức của I₁, ta được',
+        [T`I_1=${first}-${factor}\left(${second}\right)`,
+         T`${a===1?'':a*a}I_1=${rhs}-${b===1?'':b*b}I_1`,
+         T`\Rightarrow @s I_1=${rhs}`],
+        'Thế cả vế phải của I₂ vào ngoặc.',
+        (a===1?'':'Nhân hai vế với '+a*a+' để khử mẫu. ')+'Chuyển số hạng cuối sang trái. Hệ số của I₁ là '+a*a+' + '+b*b+' = '+sum+'.');
+      book.steps.at(-1).paperForm=book.steps.at(-1).form.filter((_,j)=>j!==1);
+      row('Lấy giới hạn','Suy ra',
+        [T`I=${scale}\lim_{b\to+\infty}\frac{${rhs}}{@s}`,
+         T`=${scale}\frac{@a-0+0}{@s}= @r`],
+        'Chia hai vế cho @s. Hai tích chứa mũ âm đều tiến về 0 vì sin và cos bị chặn.',
+        'Giữ lại hằng số @a trong tử.'+(k===1?'':' Nhân lại @k.'));
       book.steps.at(-1).conclusion = 'Vậy tích phân suy rộng hội tụ.';
       book.answer = T`Tích phân hội tụ, $I=@r$.`;
       book.audit = { a, b, k };
@@ -1804,13 +1775,13 @@
       return pair(line(0),line(1),given+' Đặt cung bằng cầu của cùng sản phẩm.',note(1));
     if(name.startsWith('Từng phần')) {
       const first = name.endsWith('1');
-      return pair(line(0),line(first ? 1 : 2),from('Thay vô')+' '+note(0),
+      return pair(line(0),line(1),from('Thay vô')+' '+note(0),
         'Thế cả cụm u, v và du vào công thức từng phần.')+
         groupInk(mark => T`\left.uv\right|_0^b=${mark('u(b)v(b)')}-${mark('u(0)v(0)')}`, [
           'Thế cận trên b vào cả u và v.',
           'Thế cận dưới 0 vào cả u và v. '+note(notes.length-1),
         ])+
-        diagram(line(-2), 'Hai giá trị tại cận sau khi thế.');
+        diagram(line(-1), first ? 'Gọi riêng tích phân chứa sin là I₂. Hệ số và dấu trừ vẫn ở ngoài.' : 'Dùng cả vế phải này thay cho I₂ ở dòng trên.');
     }
     if(name.startsWith('Thế I₂')) {
       const expression = form[0].match(/^(.*?)\\left\((.*)\\right\)$/);
