@@ -821,24 +821,27 @@
         const sum = pow1+'+'+pow2;
         const difference = pow1+'-'+pow2;
         const powerMatrix = mat([sum,difference],[difference,sum]);
+        const powerDiagonal = mat([pow1, 0], [0, pow2]);
+        const normalizer = T`\frac{1}{\sqrt{@l}}`;
         row(
           'Nâng lũy thừa',
           'Vì P trực giao nên',
           [
             T`A^n=PD^nP^{-1},\quad D^n=${mat([T`\lambda_1^n`,0],[0,T`\lambda_2^n`])}`,
-            T`D^{@n}=${mat([pow1, 0], [0, pow2])}`,
-            T`A^{@n}=\frac12${V}${mat([pow1, 0], [0, pow2])}${V}`,
-            T`=\frac12${mat([pow1, pow2], [pow1, '-' + pow2])}${V}`,
-            T`=\frac12${powerMatrix}`,
+            T`D^{@n}=${powerDiagonal}`,
+            T`A^{@n}=\underbrace{${normalizer}${V}}_{P}\underbrace{${powerDiagonal}}_{D^{@n}}\underbrace{${normalizer}${V}}_{P^{-1}}`,
+            T`=\underbrace{${normalizer}\cdot ${normalizer}}_{1/@l}\,${V}${powerDiagonal}${V}`,
+            T`=\frac{1}{@l}${mat([pow1, pow2], [pow1, '-' + pow2])}${V}`,
+            T`=\frac{1}{@l}${powerMatrix}`,
           ],
-          'Cơ số lấy từ hai ô chéo D. Số mũ @n lấy từ yêu cầu đề. Hệ số một nửa do nhân hai lần một chia căn hai. Ở đây P đối xứng nên chuyển vị vẫn như cũ.',
+          T`Lấy P từ hai cột đã chuẩn hóa. Vì P trực giao nên $P^{-1}=P^T$. Trong bài này P đối xứng nên $P^T=P$. Hai hệ số $${normalizer}$ nhân nhau được $\frac1{@l}$.`,
           'Nhân hàng đầu với cột đầu cho tổng hai lũy thừa. Nhân hàng đầu với cột thứ hai cho hiệu. Dòng dưới đổi chỗ hai kết quả.',
           N % 2
             ? 'Mũ lẻ giữ dấu âm của cơ số. Không bỏ ngoặc trước khi xét dấu.'
             : 'Mũ chẵn làm cơ số âm thành dương. Nếu cơ số bằng 0 thì lũy thừa vẫn bằng 0.',
         );
         const powerStep = book.steps.at(-1);
-        powerStep.paperForm = powerStep.form.filter((_, index) => index !== 3);
+        powerStep.paperForm = powerStep.form.filter((_, index) => index !== 4);
         book.powerMatrix = powerMatrix;
         if (param || full)
           row(
@@ -855,7 +858,7 @@
       book.answer =
         T`$P=\frac1{\sqrt{@l}}${V},\ D=${D}$.` +
         (N
-          ? T`|$A^{@n}=\frac12${book.powerMatrix}$.`
+          ? T`|$A^{@n}=\frac{1}{@l}${book.powerMatrix}$.`
           : '') +
         (mode === 'inv'
           ? T`|$m\ne\pm2,\ X=\frac1{2-m}\binom{1}{-1}$.`
@@ -1749,8 +1752,9 @@
       return diagram(line(0),from('Tính định thức hệ số')+' Đặt định thức hệ số ở mẫu, định thức thay cột tương ứng ở tử. Lặp với hai giá còn lại.');
     if(name.startsWith('Nâng lũy'))
       return pair(line(1),line(2),from('Tìm hai trị')+' Hai trị riêng nằm trên đường chéo. Mũ lấy từ '+given+'.',
-        from('Chuẩn hóa')+' Dùng ma trận P đã lập và chuyển vị của nó.')+
-        diagram(line(3),note(1));
+        from('Chuẩn hóa')+' '+note(0))+
+        diagram(line(3),'Đưa hai hệ số của P và P⁻¹ ra ngoài rồi nhân chúng với nhau.')+
+        diagram(line(4),note(1));
     const origin = /^(Tìm đúng|Đổi căn|Đọc hệ số để lập|Thay vô|Cho cung|Tính lượng|Thay tham|Lấy đạo hàm)/.test(name) ? given : previous;
     const index = /^(Chia cho giai|Đọc hệ số để lập)/.test(name) ? 1 : 0;
     if(form.length > index+1 && notes.length > 1)
