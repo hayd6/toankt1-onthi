@@ -663,8 +663,8 @@
           ? 'không xác định dấu'
           : u * v === 0
             ? u + v > 0
-              ? 'nửa xác định dương'
-              : 'nửa xác định âm'
+              ? 'bán xác định dương'
+              : 'bán xác định âm'
             : u > 0
               ? 'xác định dương'
               : 'xác định âm';
@@ -693,18 +693,21 @@
           T`D=P^{-1}AP,\quad P^{-1}=P^T,\quad A^n=PD^nP^{-1}`,
         T`Kiểm tra tổng $${br(u)}+${br(v)}=${a + d}$ bằng tổng hai ô chéo. Tích $${br(u)}\cdot ${br(v)}=${a * d - b * b}$ phải bằng định thức A.`,
       );
-      if (form)
+      if (form) {
         row(
           'Đọc hệ số để lập A',
           'So với dạng chuẩn,',
           [
-            T`f=ax_1^2+2bx_1x_2+dx_2^2`,
-            T`a=@a,\quad d=@d,\quad 2b=@c\Rightarrow b=\frac{@c}{2}=@b`,
+            T`f(X)=X^TAX=a_{11}x_1^2+2a_{12}x_1x_2+a_{22}x_2^2`,
+            T`a_{11}=@a,\quad a_{22}=@d,\quad a_{12}=a_{21}=\frac{@c}{2}=@b`,
             T`A=${A}=A^T`,
           ],
           'Ô trên trái lấy hệ số của bình phương thứ nhất. Ô dưới phải lấy hệ số của bình phương thứ hai. Không thấy số trước bình phương thì hiểu là 1.',
           'Hệ số @c đứng trước tích hai ẩn. Hai ô đối xứng cùng tạo ra tích này nên mỗi ô nhận một nửa là @b, giữ cả dấu.',
         );
+        if (full) book.steps.at(-1).part = 'a) Chéo hóa trực giao và tính lũy thừa';
+        if (mode === 'sign') book.steps.at(-1).part = 'a) Lập ma trận và xét dấu';
+      }
       if (param) {
         row(
           'Xét m trước khi thay số',
@@ -721,6 +724,7 @@
             'Tìm X',
             'Với các m vừa tìm,',
             [
+              T`A^{-1}=\frac1{\det A}\begin{pmatrix}a_{22}&-a_{12}\\-a_{21}&a_{11}\end{pmatrix}`,
               T`X=A^{-1}\binom{1}{-1}=\frac{1}{4-m^2}${mat([2, '-m'], ['-m', 2])}\binom{1}{-1}`,
               T`X=\frac{1}{(2-m)(2+m)}\binom{2+m}{-m-2}=\frac1{2-m}\binom1{-1}`,
             ],
@@ -737,20 +741,38 @@
       }
       row(
         'Tìm hai trị riêng',
-        'Vì A đối xứng nên A chéo hóa trực giao được. Đa thức đặc trưng của A là',
+        'Vì A đối xứng nên A chéo hóa trực giao được.',
         [
           T`P_A(\lambda)=\det(A-\lambda I_2)=\det${mat(['@a-\lambda','@b'],['@b','@d-\lambda'])}`,
           diff
-            ? T`=(@a-\lambda)(@d-\lambda)-(@b)^2=\lambda^2-13\lambda+36=(\lambda-4)(\lambda-9)`
-            : T`=(@a-\lambda)^2-(@b)^2=\bigl(@a-\lambda-(@b)\bigr)\bigl(@a-\lambda+(@b)\bigr)`,
-          T`P_A(\lambda)=0\iff(\lambda-(@u))(\lambda-(@v))=0`,
-          diff ? T`\lambda_1=@u,\quad\lambda_2=@v` : T`\lambda_1=@a+( @b )=@u,\quad\lambda_2=@a-( @b )=@v`,
+            ? T`P_A(\lambda)=\lambda^2-13\lambda+36=(\lambda-4)(\lambda-9)`
+            : T`P_A(\lambda)=(@a-\lambda)^2-(@b)^2=(\lambda-(@u))(\lambda-(@v))`,
+          T`P_A(\lambda)=0\iff\lambda=@u\ \text{hoặc}\ \lambda=@v`,
+          T`\lambda_1=@u,\quad\lambda_2=@v`,
         ],
         'Trừ λ ở hai ô chéo. Hai ô kia giữ nguyên @b. Nhân chéo chính rồi trừ tích chéo phụ.',
         diff
           ? 'Hệ số 13 là 5 + 8. Số 36 là 5 × 8 − 4. Tìm hai số có tổng 13 và tích 36 được 4 và 9.'
           : 'Hai ô chéo giống nhau. Ghép tổng với cột có hai tọa độ bằng nhau, hiệu với cột có hai tọa độ đối nhau. Khi @b âm, trừ số âm thành cộng.',
       );
+
+      const signLine = u * v < 0 ? T`\lambda_1\lambda_2=@t<0`
+        : u * v === 0 ? T`(\lambda_1,\lambda_2)=(@u,@v)`
+        : T`\lambda_1=@u${u > 0 ? '>' : '<'}0,\quad\lambda_2=@v${u > 0 ? '>' : '<'}0`;
+      const writeSign = (includeRank) => {
+        row(
+          'Kết luận hạng và dấu',
+          'Xét các trị riêng vừa tìm.',
+          [
+            ...(includeRank ? [T`r(A)=r(D)=${rank}`] : []),
+            signLine,
+          ],
+          T`Các trị riêng là @u và @v. ${includeRank ? 'Hạng là số ô khác 0 trên đường chéo D. ' : ''}Dựa vào dấu của hai trị riêng để kết luận dấu của dạng toàn phương.`,
+          'Hai trị riêng trái dấu thì dạng toàn phương không xác định dấu. Có trị riêng bằng 0 thì xét dấu của trị riêng còn lại.',
+        );
+        book.steps.at(-1).conclusion = 'Vậy dạng toàn phương ' + signs + '.';
+      };
+      if (mode === 'sign') writeSign(false);
 
       for (const [j, lambda, X, Y] of [
         [1, u, x, 1],
@@ -763,7 +785,7 @@
         val('y' + j, Y, 'Tọa độ dưới của vectơ ' + j);
         row(
           'Tìm vectơ riêng thứ ' + j,
-          T`Với $\lambda_${j}=${tag}$, giải $(A-\lambda_${j}I)X=0$.`,
+          T`Với $\lambda_${j}=${tag}$, giải $(A-\lambda_${j}I_2)X=0$.`,
           [
             T`${mat(['@a-(' + tag + ')', '@b'], ['@b', '@d-(' + tag + ')'])}${vec('x_1', 'x_2')}=${vec(0, 0)}`,
             T`${linear([p, b, 0], ['x_1', 'x_2'])}\Rightarrow ${p}x_1=${-b}x_2\Rightarrow ${j === 1 && diff ? 'x_1=2x_2' : j === 1 ? 'x_2=x_1' : 'x_2=-' + (diff ? '2' : '') + 'x_1'}`,
@@ -775,6 +797,7 @@
             : T`Chọn tọa độ trên bằng 1 để tránh vectơ 0. Thế 1 vào hệ thức bên trên, tọa độ dưới nhận ${Y}.`,
           T`Thử lại dòng dưới $(@b)\cdot ${X}+(${q})\cdot (${Y})=0$.`,
         );
+        if (mode === 'sign' && j === 1) book.steps.at(-1).part = 'b) Chéo hóa trực giao';
       }
       const V = mat(['@x1', '@x2'], ['@y1', '@y2']),
         D = mat(['@u', 0], [0, '@v']);
@@ -825,14 +848,10 @@
             'Lấy tích hai trị riêng trước. Sau đó nâng cả tích lên mũ @n. Không tính trực tiếp từng số khổng lồ.',
           );
       }
-      if (full || mode === 'sign')
-        row(
-          'Kết luận hạng và dấu',
-          'Dựa vào hai trị riêng,',
-          T`(\lambda_1,\lambda_2)=(@u,@v),\quad r(A)=${rank}`,
-          T`Đếm số trị riêng khác 0 được ${rank}. ${u * v < 0 ? 'Hai trị riêng trái dấu.' : u * v === 0 ? 'Một trị riêng bằng 0, trị còn lại quyết định dấu không nghiêm ngặt.' : 'Cả hai cùng ' + (u > 0 ? 'dương' : 'âm') + '.'} Vậy dạng toàn phương ${signs}.`,
-          'Hai dương → xác định dương, hai âm → xác định âm, trái dấu → không xác định dấu. Có số 0 thì không kết luận xác định nghiêm ngặt.',
-        );
+      if (full) {
+        writeSign(true);
+        book.steps.at(-1).part = 'b) Tìm hạng và xét dấu';
+      }
       book.answer =
         T`$P=\frac1{\sqrt{@l}}${V},\ D=${D}$.` +
         (N
@@ -1626,6 +1645,8 @@
         previous+' Ghi nghiệm ở hàng P, đặt 0 ngay dưới.', 'Thế nghiệm vào cả hai chữ P của TR. Điền ở đỉnh.');
     if(name.startsWith('Tìm vectơ'))
       return pair(line(0),line(2),from('Tìm hai trị')+' '+note(0),note(1));
+    if(name.startsWith('Tìm hai trị'))
+      return pair(line(0),line(1),previous+' '+note(0),note(1));
     if(name.startsWith('Kết luận hạng') || name.startsWith('Định thức của'))
       return diagram(line(-1),from('Tìm hai trị')+' '+note(0));
     if(name.startsWith('Viết hệ'))
@@ -1636,7 +1657,11 @@
       return diagram(line(0),given+' '+note(0)+' Thế bộ giá từ '+(stepOf('Chia cho định') ? from('Chia cho định') : from('Thế ngược tìm giá 1'))+'.');
     if(name.startsWith('Chuẩn hóa'))
       return pair(line(1),line(3),from('Tìm vectơ riêng thứ 1')+' và '+from('Tìm vectơ riêng thứ 2')+' Bình phương hai tọa độ từng vectơ, cộng rồi lấy căn.',
-        'Chia từng cột cho độ dài vừa tính. Giữ thứ tự cột khi điền trị riêng vào D.');
+        'Chia từng cột cho độ dài vừa tính.')+
+        groupInk(mark => tex(T`D=${mat([mark('@u'),0],[0,mark('@v')])}`), [
+          from('Tìm vectơ riêng thứ 1')+' Trị riêng ứng với cột thứ nhất của P.',
+          from('Tìm vectơ riêng thứ 2')+' Trị riêng ứng với cột thứ hai của P.',
+        ]);
     if(name.startsWith('Thặng dư'))
       return pair(line(1),line(-1),from('Tìm giá tương')+' Đặt lượng ở cận trên. '+note(0),
         'Thay cận trên vào nguyên hàm rồi trừ giá trị tại 0.');
