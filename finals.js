@@ -60,7 +60,7 @@
       16,
       'Ghép cung với cầu của từng hàng, lập hệ ba giá rồi tìm lượng nếu đề yêu cầu.',
       [ref(9, 4, 4022), ref(7, 5, 3948), ref(10, 5, 4078)],
-      'Có hai đề cũ yêu cầu Cramer. Ảnh cho tự chọn phương pháp và yêu cầu đủ giá lẫn lượng. Không đếm bài hóa đơn hay thu nhập quốc dân.',
+      'Trong các đề gốc dùng cho nhóm này, hai đề cũ yêu cầu Cramer. Đề ảnh và đề HK III 2023–24 cho tự chọn phương pháp. Các bài đổi số và biến tấu cũng cho tự chọn.',
       'Chuyển toàn bộ giá sang trái theo thứ tự P₁, P₂, P₃. Nhớ mang theo dấu.',
     ],
     [
@@ -943,7 +943,8 @@
         [7, 9, 6],
       ][i];
       const priceOnly = i === 3 || i === 4 || i === 9 || i === 14;
-      const cramer = [2, 4, 7, 9, 12, 13, 14].includes(i);
+      // Only these two original questions explicitly require Cramer.
+      const cramer = i === 2 || i === 4;
       if (i === 11) S[0][0] = 5;
       if (i === 12) D[1][1] = -3;
       if (i === 13) D[2][1] = -7;
@@ -1169,7 +1170,7 @@
       }
       book.alternative = cramer
         ? { range: [gaussStart, book.steps.length], title: 'Giải thêm bằng Gauss · Đề này yêu cầu trình bày Cramer' }
-        : { range: [cramerStart, gaussStart], title: 'Cách khác · Giải bằng quy tắc Cramer' };
+        : { range: [cramerStart, gaussStart], title: 'Tự chọn phương pháp · Xem lời giải Cramer' };
       if (!priceOnly)
         S.forEach((r, j) => {
           const sub = r
@@ -2104,6 +2105,7 @@
  <article class="exercise fbox"><div class="fcrumb"><div class="fline"><b>Bài ${k}/15</b> ${badge(e)} ${k <= 5 ? ' <b class="frank">Ưu tiên ' + k + '</b>' : ''}</div><button data-do="saved">${svg('Bookmark', 17)} ${hasItem(e, 'saved') ? 'Đã lưu' : 'Lưu bài'}</button></div>
  <div class="fsrc">${e.real ? 'Nguồn' : 'Dựa trên'} · ${srcLink(e.ref)} ${k === 1 ? ' · ' + number(t.pts, 1) + ' điểm' : ''}</div>
  <div class="problem tracedProblem" id="question-source">${w.q}</div>
+ ${g === 4 ? `<p><b>Phương pháp.</b> ${e.audit.cramer ? 'Đề yêu cầu Cramer. Lời giải Gauss nằm ở mục đối chiếu.' : 'Đề cho tự chọn. Có thể trình bày bằng Gauss hoặc Cramer.'}</p>` : ''}
  <div class="fnote"><b>Nhận biết.</b> ${w.rule?'Ý a dùng giá 16. Ý b tìm giá bán nên giữ P là ẩn.':g===3 && !e.steps.some(step=>step.name==='Đọc hệ số để lập A') ? 'Đề đã cho ma trận A. Nếu đề hỏi hạng theo m, xét định thức trước khi thế m. Khi chéo hóa, ghép mỗi cột vectơ riêng trong P với đúng trị riêng trên đường chéo của D.' : t.tip}</div>
  ${g === 2 ? taylorReadingGuide() : ''}
  <details class="fwhy"><summary>${k <= 5 ? 'Vì sao xếp ưu tiên ' + k + '?' : 'Căn cứ chọn bài'} </summary><p>${e.why}</p>${k === 1 ? '' : sourcePanel(g)}</details>
