@@ -1447,27 +1447,35 @@
         k===1?'Tính xong I₁ mới lấy giới hạn.':'Đưa @k ra ngoài. Nhớ nhân lại ở dòng cuối.',
       );
       const dv=T`dv=${ex}\,dx\Rightarrow v=-${div(ex)}`;
+      const cosInt=T`\int_0^b ${ex}${C('x')}\,dx`;
+      const rule=T`\int_0^b u\,dv=[uv]_0^b-\int_0^b v\,du`;
+      const lower=fn=>div(T`e^{0}${fn}(0)`);
       row('Từng phần lần 1','Đặt',
         [T`u=${C('x')}\Rightarrow du=-${b===1?'':'@b '}${S('x')}\,dx`,dv,
+         rule,
+         T`I_1=\left[-${div(ex+C('x'))}\right]_0^b-\int_0^b\left(-${div(ex)}\right)\left(-${b===1?'':'@b '}${S('x')}\right)dx`,
          T`I_1=\left[-${div(ex+C('x'))}\right]_0^b-${factor}${sinInt}`,
-         T`I_1=${first}-${factor}${sinInt}`],
+         T`I_2=${sinInt}`,
+         T`I_1=-${div(eb+cb)}-\left(-${lower('\\cos')}\right)-${factor}I_2`,
+         T`I_1=${first}-${factor}I_2`],
         'Đạo hàm cos ra −sin, nhân thêm @b. Lấy nguyên hàm của mũ bằng cách chia cho −@a.',
         'Cận dưới có cos 0 = 1 và e mũ 0 = 1. Trừ giá trị tại 0 nên xuất hiện dấu cộng.');
-      book.steps.at(-1).paperForm=[...book.steps.at(-1).form.slice(0,3),
-        T`=${first}-${factor}I_2,\qquad I_2=${sinInt}`];
       row('Từng phần lần 2','Đặt',
         [T`u=${S('x')}\Rightarrow du=${b===1?'':'@b '}${C('x')}\,dx`,dv,
-         T`I_2=\left[-${div(ex+S('x'))}\right]_0^b+${factor}I_1`,
+         T`I_2=\left[-${div(ex+S('x'))}\right]_0^b-\int_0^b\left(-${div(ex)}\right)${b===1?'':'@b '}${C('x')}\,dx`,
+         T`I_2=\left[-${div(ex+S('x'))}\right]_0^b+${factor}${cosInt}`,
+         T`I_2=-${div(eb+sb)}-\left(-${lower('\\sin')}\right)+${factor}I_1`,
          T`I_2=${second}`],
         'I₂ chỉ là tên của tích phân sin còn lại. Giữ dv như lần đầu, đổi u thành sin.',
         'Sin 0 bằng 0. Tích phân cos vừa xuất hiện chính là I₁ ban đầu.');
       row('Thế I₂ vào I₁','Thay vào biểu thức của I₁, ta được',
         [T`I_1=${first}-${factor}\left(${second}\right)`,
          T`${a===1?'':a*a}I_1=${rhs}-${b===1?'':b*b}I_1`,
-         T`\Rightarrow @s I_1=${rhs}`],
+         T`${a===1?'':a*a}I_1+${b===1?'':b*b}I_1=${rhs}`,
+         T`@s I_1=${rhs}`,
+         T`I_1=\frac{${rhs}}{@s}`],
         'Thế cả vế phải của I₂ vào ngoặc.',
-        (a===1?'':'Nhân hai vế với '+a*a+' để khử mẫu. ')+'Chuyển số hạng cuối sang trái. Hệ số của I₁ là '+a*a+' + '+b*b+' = '+sum+'.');
-      book.steps.at(-1).paperForm=book.steps.at(-1).form.filter((_,j)=>j!==1);
+        'Chuyển số hạng cuối sang trái. Hệ số của I₁ là '+a*a+' + '+b*b+' = '+sum+'.');
       row('Lấy giới hạn','Suy ra',
         [T`I=${scale}\lim_{b\to+\infty}\frac{${rhs}}{@s}`,
          T`=${scale}\frac{@a-0+0}{@s}= @r`],
@@ -1781,7 +1789,8 @@
           'Thế cận trên b vào cả u và v.',
           'Thế cận dưới 0 vào cả u và v. '+note(notes.length-1),
         ])+
-        diagram(line(-1), first ? 'Gọi riêng tích phân chứa sin là I₂. Hệ số và dấu trừ vẫn ở ngoài.' : 'Dùng cả vế phải này thay cho I₂ ở dòng trên.');
+        diagram(line(first?4:3),first?'Trong tích phân, âm nhân âm ra dương. Dấu trừ ngoài tích phân vẫn giữ nguyên.':'Trừ một tích âm thành cộng. Tích phân cos có đúng hai cận và hàm ban đầu nên thay bằng I₁.')+
+        diagram(line(-2),first?'Chỉ gọi tích phân sin là I₂. Lấy giá trị tại b trừ giá trị tại 0.':'Thay x bằng 0 ở cận dưới. Vì sin 0 = 0 nên cả cụm trong ngoặc bằng 0.');
     }
     if(name.startsWith('Thế I₂')) {
       const expression = form[0].match(/^(.*?)\\left\((.*)\\right\)$/);
@@ -1789,7 +1798,7 @@
         const [, prefix, replacement] = expression;
         return groupInk(mark => tex(T`${prefix}\left(${mark(replacement)}\right)`), [
           from('Từng phần lần 2')+' Thế nguyên biểu thức của I₂ vào ngoặc.',
-        ])+diagram(line(1),note(1));
+        ])+diagram(line(1),(e.audit.a===1?'':'Khử mẫu bằng cách nhân hai vế với '+e.audit.a**2+'. ')+'Nhân hệ số âm ngoài ngoặc với từng hạng. Hạng sin mang dấu cộng, hạng I₁ mang dấu trừ.')+diagram(line(2),note(1))+diagram(line(-1),'Chia cả hai vế cho hệ số đứng trước I₁.');
       }
     }
     if(name.startsWith('Lấy giới hạn'))
