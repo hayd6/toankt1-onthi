@@ -1455,18 +1455,18 @@
          rule,
          T`I_1=\left[-${div(ex+C('x'))}\right]_0^b-\int_0^b\left(-${div(ex)}\right)\left(-${b===1?'':'@b '}${S('x')}\right)dx`,
          T`I_1=\left[-${div(ex+C('x'))}\right]_0^b-${factor}${sinInt}`,
-         T`I_2=${sinInt}`,
-         T`I_1=-${div(eb+cb)}-\left(-${lower('\\cos')}\right)-${factor}I_2`,
-         T`I_1=${first}-${factor}I_2`],
+         T`I_1=-${div(eb+cb)}-\left(-${lower('\\cos')}\right)-${factor}${sinInt}`,
+         T`I_1=${first}-${factor}${sinInt}`],
         'Đạo hàm cos ra −sin, nhân thêm @b. Lấy nguyên hàm của mũ bằng cách chia cho −@a.',
         'Cận dưới có cos 0 = 1 và e mũ 0 = 1. Trừ giá trị tại 0 nên xuất hiện dấu cộng.');
-      row('Từng phần lần 2','Đặt',
-        [T`u=${S('x')}\Rightarrow du=${b===1?'':'@b '}${C('x')}\,dx`,dv,
+      row('Từng phần lần 2','Ta còn phải tính tích phân chứa sin. Vì lấy nguyên hàm của hàm mũ được ngay, ta tiếp tục dùng từng phần. Gọi tích phân còn lại là $I_2$.',
+        [T`I_2=${sinInt}`,
+         T`u=${S('x')}\Rightarrow du=${b===1?'':'@b '}${C('x')}\,dx`,dv,
          T`I_2=\left[-${div(ex+S('x'))}\right]_0^b-\int_0^b\left(-${div(ex)}\right)${b===1?'':'@b '}${C('x')}\,dx`,
          T`I_2=\left[-${div(ex+S('x'))}\right]_0^b+${factor}${cosInt}`,
          T`I_2=-${div(eb+sb)}-\left(-${lower('\\sin')}\right)+${factor}I_1`,
          T`I_2=${second}`],
-        'I₂ chỉ là tên của tích phân sin còn lại. Giữ dv như lần đầu, đổi u thành sin.',
+        'Lấy đúng tích phân sin ở dòng cuối bước trước để gọi là I₂. Giữ hệ số và dấu trừ ở ngoài. Giữ dv như lần đầu, đổi u thành sin.',
         'Sin 0 bằng 0. Tích phân cos vừa xuất hiện chính là I₁ ban đầu.');
       row('Thế I₂ vào I₁','Thay vào biểu thức của I₁, ta được',
         [T`I_1=${first}-${factor}\left(${second}\right)`,
@@ -1783,14 +1783,14 @@
       return pair(line(0),line(1),given+' Đặt cung bằng cầu của cùng sản phẩm.',note(1));
     if(name.startsWith('Từng phần')) {
       const first = name.endsWith('1');
-      return pair(line(0),line(1),from('Thay vô')+' '+note(0),
+      return pair(line(first ? 0 : 1),line(first ? 1 : 2),from(first ? 'Thay vô' : 'Từng phần lần 1')+' '+note(0),
         'Thế cả cụm u, v và du vào công thức từng phần.')+
         groupInk(mark => T`\left.uv\right|_0^b=${mark('u(b)v(b)')}-${mark('u(0)v(0)')}`, [
           'Thế cận trên b vào cả u và v.',
           'Thế cận dưới 0 vào cả u và v. '+note(notes.length-1),
         ])+
-        diagram(line(first?4:3),first?'Trong tích phân, âm nhân âm ra dương. Dấu trừ ngoài tích phân vẫn giữ nguyên.':'Trừ một tích âm thành cộng. Tích phân cos có đúng hai cận và hàm ban đầu nên thay bằng I₁.')+
-        diagram(line(-2),first?'Chỉ gọi tích phân sin là I₂. Lấy giá trị tại b trừ giá trị tại 0.':'Thay x bằng 0 ở cận dưới. Vì sin 0 = 0 nên cả cụm trong ngoặc bằng 0.');
+        diagram(line(4),first?'Trong tích phân, âm nhân âm ra dương. Dấu trừ ngoài tích phân vẫn giữ nguyên.':'Trừ một tích âm thành cộng. Tích phân cos có đúng hai cận và hàm ban đầu nên thay bằng I₁.')+
+        diagram(line(-2),first?'Thế cận trên và cận dưới vào cụm trong ngoặc vuông. Giữ nguyên tích phân chứa sin.':'Thay x bằng 0 ở cận dưới. Vì sin 0 = 0 nên cả cụm trong ngoặc bằng 0.');
     }
     if(name.startsWith('Thế I₂')) {
       const expression = form[0].match(/^(.*?)\\left\((.*)\\right\)$/);
