@@ -753,7 +753,7 @@
         'Trừ λ ở hai ô chéo. Hai ô kia giữ nguyên @b. Nhân chéo chính rồi trừ tích chéo phụ.',
         diff
           ? 'Hệ số 13 là 5 + 8. Số 36 là 5 × 8 − 4. Tìm hai số có tổng 13 và tích 36 được 4 và 9.'
-          : 'Hai ô chéo giống nhau. Ghép tổng với cột có hai tọa độ bằng nhau, hiệu với cột có hai tọa độ đối nhau. Khi @b âm, trừ số âm thành cộng.',
+          : T`Dùng hiệu hai bình phương. Từ $(@a-\lambda)^2=(@b)^2$ suy ra $@a-\lambda=\pm @b$. Lấy tổng và hiệu của @a với @b, được @u và @v.`,
       );
 
       const signLine = u * v < 0 ? T`\lambda_1\lambda_2=@t<0`
@@ -1073,7 +1073,9 @@
           P.map((t, j) => T`P_${j + 1}=\frac{\Delta_${j + 1}}{\Delta}=\frac{@r${j + 1}}{@r0}=${t}`),
           'Ba phép chia đều dùng @r0 làm mẫu. Tử lấy định thức đã thay đúng cột giá cần tìm.',
         );
-      } else {
+      }
+      const gaussStart = book.steps.length;
+      {
         let R = rows.map((r) => r.slice()),
           tags = aug;
         row(
@@ -1082,59 +1084,67 @@
           T`(A\mid B)=${augmented(tags)}`,
           'Vạch dọc thay cho dấu bằng. Khi nhân hoặc cộng dòng nhớ tính cả ô sau vạch.',
         );
-        for (const [j, h] of [
-          [1, 0],
-          [2, 0],
-          [2, 1],
-        ]) {
-          const a = R[h][h],
-            b = R[j][h];
-          if (!b) continue;
-          const f = gcd(a, b),
-            m = Math.abs(a) / f,
-            k = (-b * Math.sign(a)) / f;
-          const fr = R[j],
-            pivot = R[h],
-            nr = fr.map((z, c) => m * z + k * pivot[c]);
-          const nt = nr.map((v, c) => val('g' + j + h + c, v, 'Dòng ' + (j + 1) + ' sau khử · cột ' + (c + 1)));
-          const op = T`d_${j + 1}:=${m === 1 ? '' : m}d_${j + 1}${k > 0 ? '+' : '-'}${Math.abs(k) === 1 ? '' : Math.abs(k)}d_${h + 1}`;
-          const notes = nt.map(
-            (s, c) =>
-              T`${c === 3 ? 'Sau vạch' : 'Cột ' + (c + 1)} $${m}\cdot(${tags[j][c]})+(${k})\cdot(${tags[h][c]})=${s}$.`,
-          );
-          R[j] = nr;
-          const next = tags.slice();
-          next[j] = nt;
-          row(
-            'Khử ô hàng ' + (j + 1) + ', cột ' + (h + 1),
-            'Thực hiện phép biến đổi dòng',
-            [T`${augmented(tags)}\xrightarrow{${op}}${augmented(next)}`],
-            T`Trụ là ${a}, ô cần khử là ${b}. Lấy $-\\frac{${br(b)}}{${a}}=${frac(-b, a)}$. Để tránh phân số, nhân dòng cần khử với ${m} và cộng ${k} lần dòng trụ.`.replaceAll(
-              '\\\\',
-              '\\',
-            ),
-            'Ký hiệu := nghĩa là tính vế phải từ hai dòng cũ rồi thay vào dòng bên trái. Các dòng khác chép lại.',
-            ...notes,
-          );
-          tags = next;
+        for (let h = 0; h < 2; h++) {
+          if (R[h][h] === 0) {
+            const swap = R.findIndex((row, i) => i > h && row[h] !== 0);
+            const before = augmented(tags);
+            [R[h], R[swap]] = [R[swap], R[h]];
+            tags = tags.slice();
+            [tags[h], tags[swap]] = [tags[swap], tags[h]];
+            row('Đổi chỗ hai dòng', 'Đổi dòng để có hệ số khử khác 0.',
+              T`${before}\xrightarrow{d_${h+1}\leftrightarrow d_${swap+1}}${augmented(tags)}`,
+              'Đổi cả hai dòng, kể cả cột sau vạch.');
+          }
+          for (let j = h+1; j < 3; j++) {
+            const a = R[h][h],
+              b = R[j][h];
+            if (!b) continue;
+            const f = gcd(a, b),
+              m = Math.abs(a) / f,
+              k = (-b * Math.sign(a)) / f;
+            const fr = R[j],
+              pivot = R[h],
+              nr = fr.map((z, c) => m * z + k * pivot[c]);
+            const nt = nr.map((v, c) => val('g' + j + h + c, v, 'Dòng ' + (j + 1) + ' sau khử · cột ' + (c + 1)));
+            const op = T`d_${j + 1}:=${m === 1 ? '' : m}d_${j + 1}${k > 0 ? '+' : '-'}${Math.abs(k) === 1 ? '' : Math.abs(k)}d_${h + 1}`;
+            const notes = nt.map(
+              (s, c) =>
+                T`${c === 3 ? 'Sau vạch' : 'Cột ' + (c + 1)} $${m}\cdot(${tags[j][c]})+(${k})\cdot(${tags[h][c]})=${s}$.`,
+            );
+            R[j] = nr;
+            const next = tags.slice();
+            next[j] = nt;
+            row(
+              'Khử ô hàng ' + (j + 1) + ', cột ' + (h + 1),
+              'Thực hiện phép biến đổi dòng',
+              [T`${augmented(tags)}\xrightarrow{${op}}${augmented(next)}`],
+              T`Trụ là ${a}, ô cần khử là ${b}. Lấy $-\\frac{${br(b)}}{${a}}=${frac(-b, a)}$. Để tránh phân số, nhân dòng cần khử với ${m} và cộng ${k} lần dòng trụ.`.replaceAll(
+                '\\\\',
+                '\\',
+              ),
+              'Ký hiệu := nghĩa là tính vế phải từ hai dòng cũ rồi thay vào dòng bên trái. Các dòng khác chép lại.',
+              ...notes,
+            );
+            tags = next;
+          }
         }
         row(
           'Đọc ma trận bậc thang',
           'Hệ đã cho tương đương với',
-          [asSystem(R, names), T`r(A)=r(A\mid B)=3`],
+          [T`(R\mid B')=${augmented(tags)}`, T`r(A)=r(A\mid B)=3`, asSystem(R, names)],
           'Có ba trụ khác 0 trước vạch, bằng số ẩn nên nghiệm duy nhất. Hai hạng khác nhau thì vô nghiệm. Cùng hạng nhỏ hơn số ẩn thì vô số nghiệm.',
         );
         for (let j = 2; j >= 0; j--) {
-          const rest = R[j]
-            .slice(j + 1, 3)
-            .map((c, k) => T`-(${tags[j][j + k + 1]})\cdot(${P[j + k + 1]})`)
-            .join('');
+          const terms = R[j].slice(j + 1, 3).flatMap((coefficient, k) =>
+            coefficient === 0 ? [] : [[tags[j][j + k + 1], j + k + 1]]);
+          const rhs = terms.map(([coefficient, index]) => T`-(${coefficient})P_${index+1}`).join('');
+          const substituted = terms.map(([coefficient, index]) => T`-(${coefficient})\cdot(${P[index]})`).join('');
           const numerator = frac(R[j][j] * dets[j], detA);
           row(
             'Thế ngược tìm giá ' + (j + 1),
             'Từ dòng ' + (j + 1) + ', suy ra',
             [
-              T`${tags[j][j]}P_${j + 1}=${tags[j][3]}${rest}=${numerator}`,
+              T`${tags[j][j]}P_${j + 1}=${tags[j][3]}${rhs}${terms.length ? T`=${tags[j][3]}${substituted}=${numerator}` : ''}`,
               T`P_${j + 1}=\frac{${numerator}}{${tags[j][j]}}=${P[j]}`,
             ],
             j === 2
@@ -1143,6 +1153,7 @@
           );
         }
       }
+      if (cramer) book.gaussRange = [gaussStart, book.steps.length];
       if (!priceOnly)
         S.forEach((r, j) => {
           const sub = r
@@ -1645,8 +1656,15 @@
         previous+' Ghi nghiệm ở hàng P, đặt 0 ngay dưới.', 'Thế nghiệm vào cả hai chữ P của TR. Điền ở đỉnh.');
     if(name.startsWith('Tìm vectơ'))
       return pair(line(0),line(2),from('Tìm hai trị')+' '+note(0),note(1));
-    if(name.startsWith('Tìm hai trị'))
-      return pair(line(0),line(1),previous+' '+note(0),note(1));
+    if(name.startsWith('Tìm hai trị')) {
+      const characteristic = pair(line(0),line(1),previous+' '+note(0),note(1));
+      return e.i === 8 ? characteristic : characteristic+
+        groupInk(mark => tex(T`(@a-\lambda)^2=(@b)^2
+          \Longrightarrow \begin{cases}${mark(T`\lambda_1=@a+(@b)=@u`)}\\${mark(T`\lambda_2=@a-(@b)=@v`)}\end{cases}`), [
+          'Cộng ô ngoài đường chéo vào ô chéo.',
+          'Trừ ô ngoài đường chéo khỏi ô chéo.',
+        ]);
+    }
     if(name.startsWith('Kết luận hạng') || name.startsWith('Định thức của'))
       return diagram(line(-1),from('Tìm hai trị')+' '+note(0));
     if(name.startsWith('Viết hệ'))
@@ -1665,8 +1683,19 @@
     if(name.startsWith('Thặng dư'))
       return pair(line(1),line(-1),from('Tìm giá tương')+' Đặt lượng ở cận trên. '+note(0),
         'Thay cận trên vào nguyên hàm rồi trừ giá trị tại 0.');
-    if(name.startsWith('Khử ô'))
-      return diagram(line(0),previous+' '+note(0));
+    if(name.startsWith('Khử ô') || name.startsWith('Đổi chỗ hai dòng')) {
+      const transform = form[0].match(/^(.*?)\\xrightarrow\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}(.*)$/);
+      if (transform) {
+        const [, before, operation, after] = transform;
+        return groupInk(mark => tex(T`${mark(before)}\xrightarrow{${operation}}${mark(after)}`), [
+          previous+' Lấy nguyên các dòng từ ma trận trước phép đổi. '+note(0),
+          'Chép nguyên ma trận sau khi đổi dòng. Tính cả ô sau vạch.',
+        ]);
+      }
+    }
+    if(name.startsWith('Thế ngược'))
+      return pair(line(0),line(1),from('Đọc ma trận')+' Lấy dòng tương ứng, thế các giá đã tìm từ dưới lên.',
+        'Chia vế phải đã rút gọn cho hệ số của giá còn lại.');
     if(name.startsWith('Ghép cung'))
       return pair(line(0),line(1),given+' Đặt cung bằng cầu của cùng sản phẩm.',note(1));
     if(name.startsWith('Từng phần'))
@@ -1797,7 +1826,7 @@
         .map((v) => '<p>' + text(v, tag) + '</p>')
         .join('');
     const q = para(e.q, false);
-    const steps = e.steps
+    const renderedSteps = e.steps
       .map(({ name, lead, form, notes, part, conclusion, paperForm }, j) => {
         const title = part ? `<h3 class="examPart">${part}</h3>` : '';
         const heading = para(lead, false);
@@ -1810,8 +1839,13 @@
         const rule = law ? '<div class="eq">'+math(law,true)+'</div>' : '';
         const ns = notes.map(note => '<li>'+text(note)+'</li>').join('');
         return `${title}<div class="step samplePower"><div class="stepNo">${j + 1}</div><div class="stepContent"><h4>${name}</h4><div class="stepColumns pair"><div class="paper" id="solution-${j+1}">${heading}${formulas.replaceAll('class="eq tapMath"', 'class="eq tapMath" tabindex="0" role="button" title="Tra công thức của bước này" data-law="' + j + '"')}${conclusion ? para(conclusion) : ''}</div><div class="explain">${inkCoach(e,j,rule+diagrams,ns)}</div></div></div></div>`;
-      })
-      .join('');
+      });
+    const steps = e.gaussRange
+      ? renderedSteps.slice(0, e.gaussRange[0]).join('') +
+        '<details class="fwhy"><summary>Giải thêm bằng Gauss · Đề này yêu cầu trình bày Cramer</summary>' +
+        renderedSteps.slice(...e.gaussRange).join('') + '</details>' +
+        renderedSteps.slice(e.gaussRange[1]).join('')
+      : renderedSteps.join('');
     return {
       q,
       steps,
