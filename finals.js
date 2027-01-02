@@ -1479,8 +1479,9 @@
       row('Lấy giới hạn','Suy ra',
         [T`I=${scale}\lim_{b\to+\infty}\frac{${rhs}}{@s}`,
          T`=${scale}\frac{@a-0+0}{@s}= @r`],
-        'Chia hai vế cho @s. Hai tích chứa mũ âm đều tiến về 0 vì sin và cos bị chặn.',
-        'Giữ lại hằng số @a trong tử.'+(k===1?'':' Nhân lại @k.'));
+        T`Tử số. Khi $b\to+\infty$, $${eb}=\frac{1}{e^{${a === 1 ? '' : '@a'}b}}\to0$. Vì sin và cos luôn nằm trong $[-1,1]$, hai hạng chứa $${eb}$ đều về $0$. Tử tiến về $@a-0+0=@a$.`,
+        T`Mẫu số. $@s$ là hằng số dương. Lấy giới hạn của tử chia cho giới hạn của mẫu, được $\frac{@a}{@s}$. ${k === 1 ? '' : T`Nhân lại hệ số $@k$ ở ngoài giới hạn. `}Vậy $I=@r$ là số hữu hạn nên tích phân hội tụ.`,
+        T`Khi đổi đề. Nếu mẫu tiến về một số khác $0$, tử về $0$ thì thương về $0$, tử về số hữu hạn thì chia hai số, tử tiến ra vô cực thì xét dấu của tử và mẫu. Nếu mẫu về $0$ còn tử về số khác $0$, xét dấu gần cận để xác định $+\infty$ hay $-\infty$ nếu dấu ổn định. Hai dạng $\frac00$ và $\frac{\infty}{\infty}$ cần tính tiếp. Với phân thức đa thức khi $b\to+\infty$, bậc tử thấp hơn thì ra $0$, cùng bậc thì chia hệ số đầu, bậc tử cao hơn thì xét dấu hai hệ số đầu để biết $+\infty$ hay $-\infty$. Giới hạn hữu hạn thì hội tụ. Giới hạn vô cực hoặc không tồn tại thì phân kỳ.`);
       book.steps.at(-1).conclusion = 'Vậy tích phân suy rộng hội tụ.';
       book.answer = T`Tích phân hội tụ, $I=@r$.`;
       book.audit = { a, b, k };
@@ -1802,7 +1803,7 @@
       }
     }
     if(name.startsWith('Lấy giới hạn'))
-      return pair(line(0),line(-1),from('Thế I₂')+' Cả cụm mũ nhân lượng giác tiến về 0.',from('Thay vô')+' Dùng công thức liên hệ giữa I và giới hạn của I₁.');
+      return pair(line(0),line(-1),from('Thế I₂')+' Lấy tử và mẫu từ biểu thức của I₁.',from('Thay vô')+' Dùng công thức liên hệ giữa I và giới hạn của I₁.');
     if(name.startsWith('Chia cho định'))
       return [1,2,3].map(i =>
         groupInk(mark => tex(T`P_${i}=\frac{\Delta_${i}}{\Delta}
