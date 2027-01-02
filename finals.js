@@ -1383,7 +1383,11 @@
       row(
         'Thay vô cực bằng cận hữu hạn',
         'Với t > 0, đặt',
-        [T`I_t=\int_0^t ${F}\,dx,\quad J_t=\int_0^t ${G}\,dx`, T`I=${k === 1 ? '' : '@k '} \lim_{t\to+\infty}I_t`],
+        [
+          T`I_t=\int_0^t ${F}\,dx,\quad J_t=\int_0^t ${G}\,dx`,
+          T`I=\lim_{t\to+\infty}\int_0^t ${k === 1 ? '' : '@k '}${F}\,dx
+          =${k === 1 ? '' : '@k '} \lim_{t\to+\infty}I_t`,
+        ],
         T`Đọc $a=@a$ từ mũ âm, $b=@b$ từ góc của cos. Chữ x đứng một mình có hệ số 1. ${k > 1 ? 'Đưa @k ra ngoài vì đó là hằng số.' : 'Trước tích không ghi gì tức hệ số là 1.'}`,
         'Dùng cùng một t cho hai tích phân. Gọi tích phân có sin là J để lần sau thế lại. Chưa thay vô cực vào sin hoặc cos.',
       );
@@ -1393,6 +1397,7 @@
         [
           T`u=${C('x')},\quad du=-@b ${S('x')}\,dx`,
           T`dv=${E('x')}\,dx,\quad v=-\frac{1}{@a}${E('x')}`,
+          T`I_t=\left.uv\right|_0^t-\int_0^t v\,du`,
           T`I_t=\left[-\frac{${E('x')}${C('x')}}{@a}\right]_0^t-\frac{@b}{@a}J_t`,
           T`I_t=-\frac{${E('t')}${C('t')}}{@a}+\frac{e^{-@a\cdot0}\cos(@b\cdot0)}{@a}-\frac{@b}{@a}J_t`,
           T`I_t=\frac{1-${E('t')}${C('t')}}{@a}-\frac{@b}{@a}J_t`,
@@ -1405,7 +1410,8 @@
         'Từng phần lần 2',
         'Tương tự với tích phân chứa sin,',
         [
-          T`u=${S('x')},\quad du=@b ${C('x')}\,dx,\quad v=-\frac{${E('x')}}{@a}`,
+          T`u=${S('x')},\quad du=@b ${C('x')}\,dx,\qquad dv=${E('x')}\,dx,\quad v=-\frac{${E('x')}}{@a}`,
+          T`J_t=\left.uv\right|_0^t-\int_0^t v\,du`,
           T`J_t=\left[-\frac{${E('x')}${S('x')}}{@a}\right]_0^t+\frac{@b}{@a}I_t`,
           T`J_t=-\frac{${E('t')}${S('t')}}{@a}+\frac{e^{-@a\cdot0}\sin(@b\cdot0)}{@a}+\frac{@b}{@a}I_t`,
           T`J_t=-\frac{${E('t')}${S('t')}}{@a}+\frac{@b}{@a}I_t`,
@@ -1425,12 +1431,15 @@
         'Thay cả biểu thức J vào trong ngoặc. Nhân hai vế với bình phương @a để khử mẫu.',
         'Âm nhân âm cho hạng sin dương. Chuyển hạng có I ở cuối sang trái thì cộng thêm bình phương @b.',
       );
+      const combineStep = book.steps.at(-1);
+      combineStep.paperForm = [combineStep.form[0], combineStep.form[2], combineStep.form[3]];
       row(
         'Lấy giới hạn',
         'Vì sin và cos bị chặn, ta có',
         [
-          T`|${E('t')}(@b ${S('t')}-@a ${C('t')})|\le (${a + b})${E('t')}\longrightarrow 0`,
-          T`\lim_{t\to+\infty}I_t=\frac{@a}{@s}`,
+          T`0\le \left|${E('t')}(@b ${S('t')}-@a ${C('t')})\right|
+          \le (@a+@b)${E('t')}\xrightarrow[t\to+\infty]{}0`,
+          T`\lim_{t\to+\infty}I_t=\frac1{@s}\left(@a+\lim_{t\to+\infty}${E('t')}(@b ${S('t')}-@a ${C('t')})\right)=\frac{@a}{@s}`,
           ...(k === 1
             ? [T`I=\lim_{t\to+\infty}I_t=@r`]
             : [T`I=@k\lim_{t\to+\infty}I_t=@k\cdot\frac{@a}{@s}=@r`]),
@@ -1440,6 +1449,7 @@
           (k === 1 ? '.' : ' rồi nhân lại @k đã đưa ra ở đầu.') +
           ' Giới hạn hữu hạn nên tích phân hội tụ.',
       );
+      book.steps.at(-1).conclusion = 'Vậy tích phân suy rộng hội tụ.';
       book.answer = T`Tích phân hội tụ, $I=@r$.`;
       book.audit = { a, b, k };
     }
@@ -1714,10 +1724,27 @@
         'Chia vế phải đã rút gọn cho hệ số của giá còn lại.');
     if(name.startsWith('Ghép cung'))
       return pair(line(0),line(1),given+' Đặt cung bằng cầu của cùng sản phẩm.',note(1));
-    if(name.startsWith('Từng phần'))
-      return pair(line(0),line(-1),previous+' '+note(0),note(notes.length-1));
-    if(name.startsWith('Thế J'))
-      return pair(line(0),line(-1),previous+' '+note(0),note(1));
+    if(name.startsWith('Từng phần')) {
+      const first = name.endsWith('1');
+      return pair(line(0),line(first ? 1 : 2),from('Thay vô')+' '+note(0),
+        'Thế cả cụm u, v và du vào công thức từng phần.')+
+        groupInk(mark => T`\left.uv\right|_0^t=${mark('u(t)v(t)')}-${mark('u(0)v(0)')}`, [
+          'Thế cận trên t vào cả u và v.',
+          'Thế cận dưới 0 vào cả u và v. '+note(notes.length-1),
+        ])+
+        diagram(line(-2), 'Hai giá trị tại cận sau khi thế.');
+    }
+    if(name.startsWith('Thế J')) {
+      const expression = form[0].match(/^(.*?)\\left\((.*)\\right\)$/);
+      if (expression) {
+        const [, prefix, replacement] = expression;
+        return groupInk(mark => tex(T`${prefix}\left(${mark(replacement)}\right)`), [
+          from('Từng phần lần 2')+' Thế nguyên biểu thức của Jₜ vào ngoặc.',
+        ])+diagram(line(1),note(1));
+      }
+    }
+    if(name.startsWith('Lấy giới hạn'))
+      return pair(line(0),line(-1),from('Thế J')+' Cả cụm mũ nhân lượng giác tiến về 0.',from('Thay vô')+' Dùng công thức liên hệ giữa I và giới hạn của Iₜ.');
     if(name.startsWith('Chia cho định'))
       return diagram(line(0),from('Tính định thức hệ số')+' Đặt định thức hệ số ở mẫu, định thức thay cột tương ứng ở tử. Lặp với hai giá còn lại.');
     if(name.startsWith('Nâng lũy'))
@@ -1848,7 +1875,7 @@
         const heading = para(lead, false);
         const law = inkRuleFor(name);
         // Keep the source lines intact for the arrows. Some already start with the rule.
-        const inlineRule = /^(Đổi căn|Đạo hàm và thế tâm|Lấy đạo hàm tại 0|Đạo hàm của hàm cầu|Lập doanh thu|Tối đa hóa doanh thu|Đổi phần|Chia cho giai|Lập đa thức|Tìm x trước|Thặng dư|Đọc hệ số để lập|Chia cho định)/.test(name);
+        const inlineRule = /^(Đổi căn|Đạo hàm và thế tâm|Lấy đạo hàm tại 0|Đạo hàm của hàm cầu|Lập doanh thu|Tối đa hóa doanh thu|Đổi phần|Chia cho giai|Lập đa thức|Tìm x trước|Thặng dư|Đọc hệ số để lập|Chia cho định|Từng phần|Thế J|Lấy giới hạn)/.test(name);
         const paperLines = paperForm ?? (law && !inlineRule && e.g !== 3 &&
           (e.g !== 5 || name === 'Giải phương trình bậc hai') ? [law, ...form] : form);
         const formulas = paperLines.map(t => '<div class="eq tapMath">'+math(mark(t,false),true)+'</div>').join('');
