@@ -18,7 +18,7 @@ function inkRuleFor(s) {
     [/Tìm hai trị/, T`\det(A-\lambda I)=(a-\lambda)(d-\lambda)-b^2=0`],
     [/Tìm vectơ/, T`(A-\lambda_i I)v_i=0,\quad v_i\ne0`],
     [/Chuẩn hóa/, T`x^Ty=x_1y_1+x_2y_2,\quad e_i=\frac{v_i}{\sqrt{x_1^2+x_2^2}},\quad P=(e_1\ e_2)`],
-    [/Nâng lũy/, T`A^n=PD^nP^T,\quad D^n=\operatorname{diag}(\lambda_1^n,\lambda_2^n)`],
+    [/Nâng lũy/, T`A^n=PD^nP^{-1},\quad D^n=\begin{pmatrix}\lambda_1^n&0\\0&\lambda_2^n\end{pmatrix}`],
     [/Định thức của/, T`\det(A^n)=(\lambda_1\lambda_2)^n`],
     [/Kết luận hạng/, T`r(A)=\#\{i:\lambda_i\ne0\}`],
     [/Ghép cung/, T`Q_{S_i}=Q_{D_i}`],
@@ -153,6 +153,7 @@ function inkCoach(e, j, diagrams, ns) {
     calc = `${v('k')} × ${v('a')} ÷ ( ${v('a')} x² + ${v('b')} x² ) = ${math(value('r'))}. Đối chiếu giá trị I sau khi lấy giới hạn.`;
   return (
     '<div class="penBook">' +
+    '<p><strong>Giải thích · Không chép vào bài thi</strong></p>' +
     (how ? '<p>' + how + '</p>' : '') +
     diagrams +
     '<details class="fwhy"><summary>Cách ráp số · Không chép vào bài thi</summary><ul class="studyList">' +

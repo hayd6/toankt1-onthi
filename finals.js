@@ -689,7 +689,8 @@
           'Trị riêng âm với mũ lẻ',
         ][i],
         question,
-        T`f=ax_1^2+2bx_1x_2+dx_2^2,\quad P^TAP=D,\quad A^n=PD^nP^T`,
+        (form ? T`f=ax_1^2+2bx_1x_2+dx_2^2,\quad ` : '') +
+          T`D=P^{-1}AP,\quad P^{-1}=P^T,\quad A^n=PD^nP^{-1}`,
         T`Kiểm tra tổng $${br(u)}+${br(v)}=${a + d}$ bằng tổng hai ô chéo. Tích $${br(u)}\cdot ${br(v)}=${a * d - b * b}$ phải bằng định thức A.`,
       );
       if (form)
@@ -710,9 +711,11 @@
           mode === 'rank'
             ? 'Hạng bằng 2 khi và chỉ khi định thức khác 0.'
             : 'A khả nghịch khi và chỉ khi định thức khác 0.',
-          [T`\det A=@a\cdot @a-m^2=(@a-m)(@a+m)`, T`\det A\ne0\iff m\ne\pm @a`],
+          [T`\det A=@a\cdot @a-m\cdot m=(@a-m)(@a+m)`,
+            mode === 'rank' ? T`r(A)=2\iff \det A\ne0\iff m\ne\pm @a` : T`\det A\ne0\iff m\ne\pm @a`],
           'Nhân hai ô chéo rồi trừ tích hai ô ngoài. Tách hiệu hai bình phương. Mỗi thừa số phải khác 0.',
         );
+        book.steps.at(-1).part = mode === 'rank' ? 'a) Tìm m để hạng của A bằng 2' : 'a) Tìm m để A khả nghịch và giải hệ';
         if (mode === 'inv')
           row(
             'Tìm X',
@@ -730,15 +733,17 @@
           T`m=@b\Rightarrow A=${A}`,
           'Chỉ thay @b vào hai ô có m. Giữ nguyên hai ô chéo.',
         );
+        book.steps.at(-1).part = 'b) Chéo hóa trực giao với m đã cho';
       }
       row(
         'Tìm hai trị riêng',
-        'Vì A đối xứng thực, ta chéo hóa trực giao. Phương trình đặc trưng là',
+        'Vì A đối xứng nên A chéo hóa trực giao được. Đa thức đặc trưng của A là',
         [
-          T`\det(A-\lambda I)=(@a-\lambda)(@d-\lambda)-(@b)^2=0`,
+          T`P_A(\lambda)=\det(A-\lambda I_2)=\det${mat(['@a-\lambda','@b'],['@b','@d-\lambda'])}`,
           diff
-            ? T`\lambda^2-13\lambda+36=(\lambda-4)(\lambda-9)=0`
-            : T`(@a-\lambda)^2=(@b)^2\iff @a-\lambda=\pm ${Math.abs(b)}`,
+            ? T`=(@a-\lambda)(@d-\lambda)-(@b)^2=\lambda^2-13\lambda+36=(\lambda-4)(\lambda-9)`
+            : T`=(@a-\lambda)^2-(@b)^2=\bigl(@a-\lambda-(@b)\bigr)\bigl(@a-\lambda+(@b)\bigr)`,
+          T`P_A(\lambda)=0\iff(\lambda-(@u))(\lambda-(@v))=0`,
           diff ? T`\lambda_1=@u,\quad\lambda_2=@v` : T`\lambda_1=@a+( @b )=@u,\quad\lambda_2=@a-( @b )=@v`,
         ],
         'Trừ λ ở hai ô chéo. Hai ô kia giữ nguyên @b. Nhân chéo chính rồi trừ tích chéo phụ.',
@@ -779,9 +784,9 @@
         [
           T`v_1^Tv_2=@x1\cdot @x2+@y1\cdot (@y2)=0`,
           T`\|v_1\|=\sqrt{@x1^2+@y1^2}=\sqrt{@l},\quad \|v_2\|=\sqrt{@x2^2+(@y2)^2}=\sqrt{@l}`,
-          T`e_1=\frac1{\sqrt{@l}}${vec("@x1","@y1")},\quad e_2=\frac1{\sqrt{@l}}${vec("@x2","@y2")}`,
+          T`e_1=\frac{v_1}{\|v_1\|}=\frac1{\sqrt{@l}}${vec("@x1","@y1")},\quad e_2=\frac{v_2}{\|v_2\|}=\frac1{\sqrt{@l}}${vec("@x2","@y2")}`,
           T`P=(e_1\ e_2)=\frac1{\sqrt{@l}}${V}`,
-          T`P^TAP=D=${D}`,
+          T`P^{-1}=P^T,\qquad D=P^{-1}AP=${D}`,
         ],
         'Nhân hai tọa độ trên với nhau, cộng tích hai tọa độ dưới. Kết quả 0 kiểm tra hai cột vuông góc.',
         T`Cột 1 lấy @x1 ở trên, @y1 ở dưới. Dưới căn là $${x * x}+1=@l$. Cột 2 lấy @x2 và @y2. Bình phương cả dấu âm cho cùng tổng.`,
@@ -790,21 +795,28 @@
       if (N) {
         const pow1 = '(@u)^{@n}',
           pow2 = '(@v)^{@n}';
+        const sum = pow1+'+'+pow2;
+        const difference = pow1+'-'+pow2;
+        const powerMatrix = mat([sum,difference],[difference,sum]);
         row(
           'Nâng lũy thừa',
           'Vì P trực giao nên',
           [
-            T`A^{@n}=PD^{@n}P^T,\quad D^{@n}=${mat([pow1, 0], [0, pow2])}`,
+            T`A^n=PD^nP^{-1},\quad D^n=${mat([T`\lambda_1^n`,0],[0,T`\lambda_2^n`])}`,
+            T`D^{@n}=${mat([pow1, 0], [0, pow2])}`,
             T`A^{@n}=\frac12${V}${mat([pow1, 0], [0, pow2])}${V}`,
             T`=\frac12${mat([pow1, pow2], [pow1, '-' + pow2])}${V}`,
-            T`=\frac12${mat(['s', 't'], ['t', 's'])},\quad s=${pow1}+${pow2},\quad t=${pow1}-${pow2}`,
+            T`=\frac12${powerMatrix}`,
           ],
           'Cơ số lấy từ hai ô chéo D. Số mũ @n lấy từ yêu cầu đề. Hệ số một nửa do nhân hai lần một chia căn hai. Ở đây P đối xứng nên chuyển vị vẫn như cũ.',
-          'Nhân hàng đầu với cột đầu cho tổng s, nhân hàng đầu với cột thứ hai cho hiệu t. Dòng dưới đổi chỗ hai kết quả.',
+          'Nhân hàng đầu với cột đầu cho tổng hai lũy thừa. Nhân hàng đầu với cột thứ hai cho hiệu. Dòng dưới đổi chỗ hai kết quả.',
           N % 2
             ? 'Mũ lẻ giữ dấu âm của cơ số. Không bỏ ngoặc trước khi xét dấu.'
             : 'Mũ chẵn làm cơ số âm thành dương. Nếu cơ số bằng 0 thì lũy thừa vẫn bằng 0.',
         );
+        const powerStep = book.steps.at(-1);
+        powerStep.paperForm = powerStep.form.filter((_, index) => index !== 3);
+        book.powerMatrix = powerMatrix;
         if (param || full)
           row(
             'Định thức của lũy thừa',
@@ -824,7 +836,7 @@
       book.answer =
         T`$P=\frac1{\sqrt{@l}}${V},\ D=${D}$.` +
         (N
-          ? T`|$A^{@n}=\frac12${mat(['s', 't'], ['t', 's'])}$ với $s=(@u)^{@n}+(@v)^{@n}$ và $t=(@u)^{@n}-(@v)^{@n}$.`
+          ? T`|$A^{@n}=\frac12${book.powerMatrix}$.`
           : '') +
         (mode === 'inv'
           ? T`|$m\ne\pm2,\ X=\frac1{2-m}\binom{1}{-1}$.`
@@ -1638,8 +1650,12 @@
       return pair(line(0),line(-1),previous+' '+note(0),note(1));
     if(name.startsWith('Chia cho định'))
       return diagram(line(0),from('Tính định thức hệ số')+' Đặt định thức hệ số ở mẫu, định thức thay cột tương ứng ở tử. Lặp với hai giá còn lại.');
+    if(name.startsWith('Nâng lũy'))
+      return pair(line(1),line(2),from('Tìm hai trị')+' Hai trị riêng nằm trên đường chéo. Mũ lấy từ '+given+'.',
+        from('Chuẩn hóa')+' Dùng ma trận P đã lập và chuyển vị của nó.')+
+        diagram(line(3),note(1));
     const origin = /^(Tìm đúng|Đổi căn|Đọc hệ số để lập|Thay vô|Cho cung|Tính lượng|Thay tham|Lấy đạo hàm)/.test(name) ? given : previous;
-    const index = /^(Chia cho giai|Đọc hệ số để lập|Nâng lũy)/.test(name) ? 1 : 0;
+    const index = /^(Chia cho giai|Đọc hệ số để lập)/.test(name) ? 1 : 0;
     if(form.length > index+1 && notes.length > 1)
       return pair(line(index),line(-1),origin+' '+note(0),note(notes.length-1));
     return diagram(line(-1),origin+' '+note(0));
@@ -1763,7 +1779,7 @@
         const law = inkRuleFor(name);
         // Keep the source lines intact for the arrows. Some already start with the rule.
         const inlineRule = /^(Đổi căn|Đạo hàm và thế tâm|Lấy đạo hàm tại 0|Đạo hàm của hàm cầu|Lập doanh thu|Tối đa hóa doanh thu|Đổi phần|Chia cho giai|Lập đa thức|Tìm x trước|Thặng dư|Đọc hệ số để lập|Chia cho định)/.test(name);
-        const paperLines = paperForm ?? (law && !inlineRule ? [law, ...form] : form);
+        const paperLines = paperForm ?? (law && !inlineRule && e.g !== 3 ? [law, ...form] : form);
         const formulas = paperLines.map(t => '<div class="eq tapMath">'+math(mark(t,false),true)+'</div>').join('');
         const diagrams = guideDiagram(e,j,mark,text);
         const rule = law ? '<div class="eq">'+math(law,true)+'</div>' : '';
@@ -1958,7 +1974,7 @@
  <article class="exercise fbox"><div class="fcrumb"><div class="fline"><b>Bài ${k}/15</b> ${badge(e)} ${k <= 5 ? ' <b class="frank">Ưu tiên ' + k + '</b>' : ''}</div><button data-do="saved">${svg('Bookmark', 17)} ${hasItem(e, 'saved') ? 'Đã lưu' : 'Lưu bài'}</button></div>
  <div class="fsrc">${e.real ? 'Nguồn' : 'Dựa trên'} · ${srcLink(e.ref)} ${k === 1 ? ' · ' + number(t.pts, 1) + ' điểm' : ''}</div>
  <div class="problem tracedProblem" id="question-source">${w.q}</div>
- <div class="fnote"><b>Nhận biết.</b> ${w.rule?'Ý a dùng giá 16. Ý b tìm giá bán nên giữ P là ẩn.':t.tip}</div>
+ <div class="fnote"><b>Nhận biết.</b> ${w.rule?'Ý a dùng giá 16. Ý b tìm giá bán nên giữ P là ẩn.':g===3 && !e.steps.some(step=>step.name==='Đọc hệ số để lập A') ? 'Đề đã cho ma trận A. Nếu đề hỏi hạng theo m, xét định thức trước khi thế m. Khi chéo hóa, ghép mỗi cột vectơ riêng trong P với đúng trị riêng trên đường chéo của D.' : t.tip}</div>
  ${g === 2 ? taylorReadingGuide() : ''}
  <details class="fwhy"><summary>${k <= 5 ? 'Vì sao xếp ưu tiên ' + k + '?' : 'Căn cứ chọn bài'} </summary><p>${e.why}</p>${k === 1 ? '' : sourcePanel(g)}</details>
  <div class="fline"><button class="fbtn" data-do="solve">Xem lời giải từng bước</button><button class="foutline" data-do="answer">Đáp án nhanh</button></div>
@@ -1966,7 +1982,7 @@
  <section class="fsolution" hidden><div class="fcrumb"><h3>Trình bày bài thi</h3><label class="switch"><input type="checkbox" id="fnotes" ${memo.notes ? 'checked' : ''}><i></i> Giải thích cách ráp số</label></div>
  <details class="fwhy" open><summary>Công thức cần dùng</summary><div class="eq">${math(w.rule || e.rule, true)}</div><small>Nhấn công thức ở cột trình bày để tra công thức liên quan.</small></details>
  <div class="steps ${memo.notes ? '' : 'noNotes'}"><div class="exampleKey" style="${w.rule?'display:none':''}"><b>Khung cố định</b><strong>Cụm đang xét</strong><span>Theo mũi tên để xem cách thế cả cụm.</span></div>
- <div class="copyInfo"><b>Trình bày thi</b><span>Giải thích và chỗ lấy số</span></div>${w.steps}</div>
+ <div class="copyInfo"><b>Trình bày thi</b><span>Giải thích · Không chép vào bài thi</span></div>${w.steps}</div>
  <div class="result"><h4>Kết luận</h4>${w.result}</div><details class="fwhy"><summary>Kiểm tra nhanh · fx-580VN X</summary>${w.check}${machine(e)}</details>
  <details class="changeExample"><summary>Thử đổi đề · Bài ${alt.rank}</summary>${work(alt).q.replace(/data-trace="[^"]*"/g, '')}<a href="${slug(g, alt.rank)}">Xem cách ráp số của bài này →</a></details></section>
  <div class="ffoot"><button class="foutline" data-do="done">${hasItem(e) ? '✓ Đã làm' : 'Đánh dấu đã làm'}</button>${k < 15 ? `<a href="${slug(g, k + 1)}">Bài ${k + 1} cùng dạng →</a>` : ''}<a href="${nextPriority(e)}">Bài trọng tâm tiếp →</a></div></article>${archive()}`;
