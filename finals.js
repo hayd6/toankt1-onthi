@@ -961,7 +961,7 @@
         dets = A.map((_, c) => det(A.map((r, j) => r.map((v, k) => (k === c ? B[j] : v)))));
       const prices = dets.map((v) => frac(v, detA)),
         quant = S.map((r) => frac(dot(r, dets) + r[3] * detA, detA));
-      book.audit = { A, B, detA, dets, S, D, desired };
+      book.audit = { A, B, detA, dets, S, D, desired, cramer };
       const coeff = (r, k, j) =>
         r
           .map((v, h) => {
@@ -1041,14 +1041,24 @@
         'Đọc từng hàng từ trên xuống. Hệ số nhân ba giá nằm trong A. Các số sau dấu bằng đi vào cột B.',
       );
       const P = prices.map((v, j) => val('p' + j, v, 'Giá cân bằng hàng ' + (j + 1)));
-      if (cramer) {
+      const cramerStart = book.steps.length;
+      {
+        row(
+          'Quy tắc Cramer',
+          'Đặt Aⱼ là ma trận nhận được khi thay cột thứ j của A bằng cột B.',
+          T`\Delta=\det A,\quad\Delta_j=\det A_j,\qquad
+          P_j=\frac{\Delta_j}{\Delta}\quad(\Delta\ne0,\ j=1,2,3)`,
+          'Dùng lại ma trận A ban đầu mỗi lần thay cột. Chỉ thay đúng một cột bằng B.',
+        );
         for (let h = -1; h < 3; h++) {
-          const repl = (r, j) => r.slice(0, 3).map((v, k) => (k === h ? r[3] : v));
+          const repl = (r) => r.slice(0, 3).map((v, k) => (k === h ? r[3] : v));
           const m = rows.map(repl),
             t = aug.map(repl);
           const [[a, b, c], [d, e, f], [l, r, s]] = m;
           const expr = (a, b, c, d) => T`${br(a)}\cdot ${br(b)}-${br(c)}\cdot ${br(d)}`;
           const sym = h < 0 ? '\\Delta' : '\\Delta_' + (h + 1),
+            matrixName = h < 0 ? 'A' : 'A_' + (h + 1),
+            detBars = mat(...t).replaceAll('pmatrix','vmatrix'),
             res = val(
               'r' + (h + 1),
               det(m),
@@ -1058,7 +1068,8 @@
             h < 0 ? 'Tính định thức hệ số' : 'Thay cột ' + (h + 1) + ' bằng B',
             h < 0 ? 'Khai triển theo dòng đầu.' : 'Giữ nguyên hai cột còn lại.',
             [
-              T`${sym}=\det${mat(...t)}`,
+              ...(h < 0 ? [] : [T`${matrixName}=${mat(...t)}`]),
+              T`${sym}=\det ${matrixName}=${detBars}`,
               T`=${br(a)}[${expr(e, s, f, r)}]-${br(b)}[${expr(d, s, f, l)}]+${br(c)}[${expr(d, r, e, l)}]`,
               T`=${br(a)}(${e * s - f * r})-${br(b)}(${d * s - f * l})+${br(c)}(${d * r - e * l})=${res}`,
             ],
@@ -1156,7 +1167,9 @@
           );
         }
       }
-      if (cramer) book.gaussRange = [gaussStart, book.steps.length];
+      book.alternative = cramer
+        ? { range: [gaussStart, book.steps.length], title: 'Giải thêm bằng Gauss · Đề này yêu cầu trình bày Cramer' }
+        : { range: [cramerStart, gaussStart], title: 'Cách khác · Giải bằng quy tắc Cramer' };
       if (!priceOnly)
         S.forEach((r, j) => {
           const sub = r
@@ -1688,10 +1701,15 @@
       return diagram(line(-1),from('Tìm hai trị')+' '+note(0));
     if(name.startsWith('Viết hệ'))
       return diagram(line(-1),'Lấy ba phương trình ở bước 1–3. '+note(0));
-    if(name.startsWith('Thay cột'))
-      return pair(line(0),line(-1),from('Viết hệ')+' '+note(0),note(1));
+    if(name.startsWith('Thay cột')) {
+      const column = name.match(/\d+/)[0];
+      return groupInk(mark => tex(T`B=${mark(vec('@a03','@a13','@a23'))},\qquad ${mark(form[0])}`), [
+        from('Viết hệ')+' Đây là cả cột vế phải B.',
+        'Chép B vào cột '+column+' của ma trận A. Hai cột kia giữ nguyên.',
+      ])+pair(line(2),line(-1),'Khai triển định thức theo hàng đầu với dấu +, −, +.',note(1));
+    }
     if(name.startsWith('Tính lượng'))
-      return diagram(line(0),given+' '+note(0)+' Thế bộ giá từ '+(stepOf('Chia cho định') ? from('Chia cho định') : from('Thế ngược tìm giá 1'))+'.');
+      return diagram(line(0),given+' '+note(0)+' Thế bộ giá từ '+(e.audit.cramer ? from('Chia cho định') : from('Thế ngược tìm giá 1'))+'.');
     if(name.startsWith('Chuẩn hóa'))
       return pair(line(1),line(3),from('Tìm vectơ riêng thứ 1')+' và '+from('Tìm vectơ riêng thứ 2')+' Bình phương hai tọa độ từng vectơ, cộng rồi lấy căn.',
         'Chia từng cột cho độ dài vừa tính.')+
@@ -1749,7 +1767,12 @@
     if(name.startsWith('Lấy giới hạn'))
       return pair(line(0),line(-1),from('Thế J')+' Cả cụm mũ nhân lượng giác tiến về 0.',from('Thay vô')+' Dùng công thức liên hệ giữa I và giới hạn của Iₜ.');
     if(name.startsWith('Chia cho định'))
-      return diagram(line(0),from('Tính định thức hệ số')+' Đặt định thức hệ số ở mẫu, định thức thay cột tương ứng ở tử. Lặp với hai giá còn lại.');
+      return [1,2,3].map(i =>
+        groupInk(mark => tex(T`P_${i}=\frac{\Delta_${i}}{\Delta}
+          =\frac{${mark('@r'+i)}}{${mark('@r0')}}=@p${i-1}`), [
+          from('Thay cột '+i)+' Tử số lấy định thức sau khi thay cột '+i+'.',
+          from('Tính định thức hệ số')+' Mẫu số là định thức của A ban đầu.',
+        ])).join('');
     if(name.startsWith('Nâng lũy'))
       return pair(line(1),line(2),from('Tìm hai trị')+' Hai trị riêng nằm trên đường chéo. Mũ lấy từ '+given+'.',
         from('Chuẩn hóa')+' '+note(0))+
@@ -1888,11 +1911,11 @@
         const ns = notes.map(note => '<li>'+text(note)+'</li>').join('');
         return `${title}<div class="step samplePower"><div class="stepNo">${j + 1}</div><div class="stepContent"><h4>${name}</h4><div class="stepColumns pair"><div class="paper" id="solution-${j+1}">${heading}${formulas.replaceAll('class="eq tapMath"', 'class="eq tapMath" tabindex="0" role="button" title="Tra công thức của bước này" data-law="' + j + '"')}${conclusion ? para(conclusion) : ''}</div><div class="explain">${inkCoach(e,j,rule+diagrams,ns)}</div></div></div></div>`;
       });
-    const steps = e.gaussRange
-      ? renderedSteps.slice(0, e.gaussRange[0]).join('') +
-        '<details class="fwhy"><summary>Giải thêm bằng Gauss · Đề này yêu cầu trình bày Cramer</summary>' +
-        renderedSteps.slice(...e.gaussRange).join('') + '</details>' +
-        renderedSteps.slice(e.gaussRange[1]).join('')
+    const steps = e.alternative
+      ? renderedSteps.slice(0, e.alternative.range[0]).join('') +
+        '<details class="fwhy"><summary>' + e.alternative.title + '</summary>' +
+        renderedSteps.slice(...e.alternative.range).join('') + '</details>' +
+        renderedSteps.slice(e.alternative.range[1]).join('')
       : renderedSteps.join('');
     return {
       q,
