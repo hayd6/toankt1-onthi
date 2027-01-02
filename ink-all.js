@@ -28,7 +28,7 @@ function inkRuleFor(s) {
     [/Đọc ma trận/, T`r(A)=r(A\mid B)=n\Rightarrow\text{nghiệm duy nhất}`],
     [/Thế ngược/, T`P_i=\frac{b_i-\sum_{j>i}a_{ij}P_j}{a_{ii}}`],
     [/Tính lượng/, T`Q_i=Q_{S_i}(P_1,P_2,P_3)=Q_{D_i}(P_1,P_2,P_3)`],
-    [/Tính định thức|Thay cột/, T`\begin{vmatrix}a&b&c\\d&e&f\\g&h&i\end{vmatrix}=a(ei-fh)-b(di-fg)+c(dh-eg)`],
+    [/Tính định thức|Thay cột/, T`\begin{vmatrix}a&b&c\\d&e&f\\g&h&i\end{vmatrix}=(aei+bfg+cdh)-(ceg+afh+bdi)`],
     [/Chia cho định/, T`P_i=\frac{\det A_i}{\det A}`],
     [/Cho cung/, T`S^{-1}(Q_0)=D^{-1}(Q_0),\quad Q_0\ge0`],
     [/Giải phương/, T`\Delta=b^2-4ac,\quad Q=\frac{-b\pm\sqrt{\Delta}}{2a}`],

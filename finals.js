@@ -1056,7 +1056,12 @@
           const m = rows.map(repl),
             t = aug.map(repl);
           const [[a, b, c], [d, e, f], [l, r, s]] = m;
-          const expr = (a, b, c, d) => T`${br(a)}\cdot ${br(b)}-${br(c)}\cdot ${br(d)}`;
+          const down = [[a,e,s],[b,f,l],[c,d,r]];
+          const up = [[c,e,l],[a,f,r],[b,d,s]];
+          const products = (triples) => triples.map(triple => triple.map(br).join(T`\cdot `)).join('+');
+          const sumProducts = (triples) => triples.reduce((sum,[x,y,z]) => sum+x*y*z,0);
+          const downTerms = products(down);
+          const upTerms = products(up);
           const sym = h < 0 ? '\\Delta' : '\\Delta_' + (h + 1),
             matrixName = h < 0 ? 'A' : 'A_' + (h + 1),
             detBars = mat(...t).replaceAll('pmatrix','vmatrix'),
@@ -1067,20 +1072,25 @@
             );
           row(
             h < 0 ? 'Tính định thức hệ số' : 'Thay cột ' + (h + 1) + ' bằng B',
-            h < 0 ? 'Khai triển theo dòng đầu.' : 'Giữ nguyên hai cột còn lại.',
+            h < 0 ? 'Tính định thức theo quy tắc sáu đường chéo Sarrus.' : 'Thay đúng một cột bằng B rồi tính định thức theo Sarrus.',
             [
               ...(h < 0 ? [] : [T`${matrixName}=${mat(...t)}`]),
               T`${sym}=\det ${matrixName}=${detBars}`,
-              T`=${br(a)}[${expr(e, s, f, r)}]-${br(b)}[${expr(d, s, f, l)}]+${br(c)}[${expr(d, r, e, l)}]`,
-              T`=${br(a)}(${e * s - f * r})-${br(b)}(${d * s - f * l})+${br(c)}(${d * r - e * l})=${res}`,
+              T`\begin{aligned}
+              ${sym}&=\bigl(${downTerms}\bigr)\\
+              &\quad-\bigl(${upTerms}\bigr)\\
+              &=${br(sumProducts(down))}-${br(sumProducts(up))}=${res}.
+              \end{aligned}`,
             ],
             h < 0
-              ? 'Đọc ba số hàng đầu. Dấu đứng trước ba tích là cộng, trừ, cộng. Giữ cả dấu riêng của từng số.'
+              ? 'Chép lại hai cột đầu ở bên phải. Huyền đi từ trên trái xuống dưới phải, sắc đi từ dưới trái lên trên phải.'
               : T`Tìm giá ${h + 1} thì thay cột ${h + 1} bằng @a03, @a13, @a23 theo thứ tự. Luôn quay lại A ban đầu trước khi thay cột tiếp theo.`,
-            'Với mỗi ô hàng đầu, bỏ hàng đầu và cột của ô. Bốn số còn lại nhân chéo chính trừ tích chéo phụ. Ba ngoặc lần lượt nhận ' +
-              [e * s - f * r, d * s - f * l, d * r - e * l].join(', ') +
-              '.',
+            'Cộng ba tích đường huyền, cộng ba tích đường sắc trong ngoặc riêng. Lấy tổng huyền trừ cả tổng sắc và giữ dấu của từng số.',
           );
+          book.steps.at(-1).sarrus = {
+            downTerms, upTerms,
+            copied: T`\begin{array}{ccc|cc}${t.map(r => [...r,r[0],r[1]].join('&')).join('\\\\')}\end{array}`,
+          };
         }
         row(
           'Chia cho định thức hệ số',
@@ -1702,12 +1712,22 @@
       return diagram(line(-1),from('Tìm hai trị')+' '+note(0));
     if(name.startsWith('Viết hệ'))
       return diagram(line(-1),'Lấy ba phương trình ở bước 1–3. '+note(0));
-    if(name.startsWith('Thay cột')) {
-      const column = name.match(/\d+/)[0];
-      return groupInk(mark => tex(T`B=${mark(vec('@a03','@a13','@a23'))},\qquad ${mark(form[0])}`), [
+    const sarrus = e.steps[j].sarrus;
+    if(sarrus) {
+      const column = name.match(/\d+/)?.[0];
+      const replacedColumn = column ? groupInk(mark => tex(T`B=${mark(vec('@a03','@a13','@a23'))},\qquad ${mark(form[0])}`), [
         from('Viết hệ')+' Đây là cả cột vế phải B.',
         'Chép B vào cột '+column+' của ma trận A. Hai cột kia giữ nguyên.',
-      ])+pair(line(2),line(-1),'Khai triển định thức theo hàng đầu với dấu +, −, +.',note(1));
+      ]) : '';
+      return replacedColumn+
+        diagram(tex(sarrus.copied),'Chép hai cột đầu sang phải vạch để đọc sáu đường chéo.')+
+        groupInk(mark => T`\begin{aligned}
+          &${mark(T`(${sarrus.downTerms})`)}\\
+          &-${mark(T`(${sarrus.upTerms})`)}
+          \end{aligned}`, [
+          'Tổng ba đường huyền ↘.',
+          'Trừ cả tổng ba đường sắc ↗.',
+        ]);
     }
     if(name.startsWith('Tính lượng'))
       return diagram(line(0),given+' '+note(0)+' Thế bộ giá từ '+(e.audit.cramer ? from('Chia cho định') : from('Thế ngược tìm giá 1'))+'.');
