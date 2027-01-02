@@ -1042,7 +1042,6 @@
         'Đọc từng hàng từ trên xuống. Hệ số nhân ba giá nằm trong A. Các số sau dấu bằng đi vào cột B.',
       );
       const P = prices.map((v, j) => val('p' + j, v, 'Giá cân bằng hàng ' + (j + 1)));
-      const cramerStart = book.steps.length;
       {
         row(
           'Quy tắc Cramer',
@@ -1062,6 +1061,26 @@
           const sumProducts = (triples) => triples.reduce((sum,[x,y,z]) => sum+x*y*z,0);
           const downTerms = products(down);
           const upTerms = products(up);
+          const indices = [0, 1, 2];
+          const candidates = ['hàng', 'cột'].flatMap(axis => indices.map(index => ({
+            axis, index,
+            zeros: indices.filter(other => (axis === 'hàng' ? m[index][other] : m[other][index]) === 0).length,
+          })));
+          const best = candidates.reduce((current, next) => next.zeros > current.zeros ? next : current);
+          const expansion = best.zeros ? best : null;
+          const terms = expansion ? indices.flatMap(other => {
+            const [rowIndex, colIndex] = expansion.axis === 'hàng' ? [expansion.index, other] : [other, expansion.index];
+            const entry = m[rowIndex][colIndex];
+            if (!entry) return [];
+            const minor = m.filter((_, i) => i !== rowIndex).map(row => row.filter((_, j) => j !== colIndex));
+            const [[u,v],[w,z]] = minor;
+            const sign = (rowIndex + colIndex) % 2 ? -1 : 1;
+            return [{
+              entry, sign, minor,
+              calculation: T`${sign < 0 ? '-' : '+'}${br(entry)}\bigl(${br(u)}\cdot${br(z)}-${br(v)}\cdot${br(w)}\bigr)`,
+              value: sign*entry*(u*z-v*w),
+            }];
+          }) : [];
           const sym = h < 0 ? '\\Delta' : '\\Delta_' + (h + 1),
             matrixName = h < 0 ? 'A' : 'A_' + (h + 1),
             detBars = mat(...t).replaceAll('pmatrix','vmatrix'),
@@ -1072,22 +1091,28 @@
             );
           row(
             h < 0 ? 'Tính định thức hệ số' : 'Thay cột ' + (h + 1) + ' bằng B',
-            h < 0 ? 'Tính định thức theo quy tắc sáu đường chéo Sarrus.' : 'Thay đúng một cột bằng B rồi tính định thức theo Sarrus.',
+            expansion ? T`Khai triển theo ${expansion.axis} ${expansion.index+1}.` : 'Tính định thức theo quy tắc sáu đường chéo Sarrus.',
             [
               ...(h < 0 ? [] : [T`${matrixName}=${mat(...t)}`]),
               T`${sym}=\det ${matrixName}=${detBars}`,
-              T`\begin{aligned}
+              expansion
+                ? T`${sym}=${terms.map(term=>term.calculation).join('').replace(/^\+/,'')}=${res}`
+                : T`\begin{aligned}
               ${sym}&=\bigl(${downTerms}\bigr)\\
               &\quad-\bigl(${upTerms}\bigr)\\
               &=${br(sumProducts(down))}-${br(sumProducts(up))}=${res}.
               \end{aligned}`,
             ],
             h < 0
-              ? 'Chép lại hai cột đầu ở bên phải. Huyền đi từ trên trái xuống dưới phải, sắc đi từ dưới trái lên trên phải.'
+              ? expansion ? 'Chọn hàng hoặc cột có nhiều số 0 để bỏ các tích ứng với hệ số 0.'
+                : 'Chép lại hai cột đầu ở bên phải. Huyền đi từ trên trái xuống dưới phải, sắc đi từ dưới trái lên trên phải.'
               : T`Tìm giá ${h + 1} thì thay cột ${h + 1} bằng @a03, @a13, @a23 theo thứ tự. Luôn quay lại A ban đầu trước khi thay cột tiếp theo.`,
-            'Cộng ba tích đường huyền, cộng ba tích đường sắc trong ngoặc riêng. Lấy tổng huyền trừ cả tổng sắc và giữ dấu của từng số.',
+            expansion
+              ? 'Với mỗi ô khác 0, bỏ hàng và cột chứa ô đó. Tính định thức 2×2 còn lại và giữ dấu vị trí trước tích.'
+              : 'Cộng ba tích đường huyền, cộng ba tích đường sắc trong ngoặc riêng. Lấy tổng huyền trừ cả tổng sắc và giữ dấu của từng số.',
           );
-          book.steps.at(-1).sarrus = {
+          book.steps.at(-1).determinant = {
+            expansion, terms,
             downTerms, upTerms,
             copied: T`\begin{array}{ccc|cc}${t.map(r => [...r,r[0],r[1]].join('&')).join('\\\\')}\end{array}`,
           };
@@ -1178,9 +1203,10 @@
           );
         }
       }
-      book.alternative = cramer
-        ? { range: [gaussStart, book.steps.length], title: 'Giải thêm bằng Gauss · Đề này yêu cầu trình bày Cramer' }
-        : { range: [cramerStart, gaussStart], title: 'Tự chọn phương pháp · Xem lời giải Cramer' };
+      book.alternative = {
+        range: [gaussStart, book.steps.length],
+        title: cramer ? 'Tham khảo Gauss · Đề yêu cầu trình bày Cramer' : 'Cách phụ · Giải bằng Gauss',
+      };
       if (!priceOnly)
         S.forEach((r, j) => {
           const sub = r
@@ -1712,13 +1738,23 @@
       return diagram(line(-1),from('Tìm hai trị')+' '+note(0));
     if(name.startsWith('Viết hệ'))
       return diagram(line(-1),'Lấy ba phương trình ở bước 1–3. '+note(0));
-    const sarrus = e.steps[j].sarrus;
+    const sarrus = e.steps[j].determinant;
     if(sarrus) {
       const column = name.match(/\d+/)?.[0];
       const replacedColumn = column ? groupInk(mark => tex(T`B=${mark(vec('@a03','@a13','@a23'))},\qquad ${mark(form[0])}`), [
         from('Viết hệ')+' Đây là cả cột vế phải B.',
         'Chép B vào cột '+column+' của ma trận A. Hai cột kia giữ nguyên.',
       ]) : '';
+      if (sarrus.expansion) {
+        return replacedColumn+diagram(line(-1),
+          'Bỏ các tích có hệ số 0 ở '+sarrus.expansion.axis+' '+(sarrus.expansion.index+1)+'.')+
+          sarrus.terms.map(({entry,sign,minor,value}) =>
+            groupInk(mark => T`${mark((sign < 0 ? '-' : '+')+br(entry))}\cdot
+              ${mark(mat(...minor).replaceAll('pmatrix','vmatrix'))}=${value}`, [
+              'Hệ số ở ô đang xét, kèm dấu vị trí.',
+              'Định thức còn lại sau khi bỏ hàng và cột chứa ô đó.',
+            ])).join('');
+      }
       return replacedColumn+
         diagram(tex(sarrus.copied),'Chép hai cột đầu sang phải vạch để đọc sáu đường chéo.')+
         groupInk(mark => T`\begin{aligned}
@@ -1730,7 +1766,7 @@
         ]);
     }
     if(name.startsWith('Tính lượng'))
-      return diagram(line(0),given+' '+note(0)+' Thế bộ giá từ '+(e.audit.cramer ? from('Chia cho định') : from('Thế ngược tìm giá 1'))+'.');
+      return diagram(line(0),given+' '+note(0)+' Thế bộ giá từ '+from('Chia cho định')+'.');
     if(name.startsWith('Chuẩn hóa'))
       return pair(line(1),line(3),from('Tìm vectơ riêng thứ 1')+' và '+from('Tìm vectơ riêng thứ 2')+' Bình phương hai tọa độ từng vectơ, cộng rồi lấy căn.',
         'Chia từng cột cho độ dài vừa tính.')+
@@ -1921,7 +1957,12 @@
       .map(({ name, lead, form, notes, part, conclusion, paperForm }, j) => {
         const title = part ? `<h3 class="examPart">${part}</h3>` : '';
         const heading = para(lead, false);
-        const law = inkRuleFor(name);
+        const expansion = e.steps[j].determinant?.expansion;
+        const law = expansion
+          ? (expansion.axis === 'hàng'
+            ? T`\det M=\sum_{j=1}^{3}m_{ij}(-1)^{i+j}\det M_{ij}`
+            : T`\det M=\sum_{i=1}^{3}m_{ij}(-1)^{i+j}\det M_{ij}`)
+          : inkRuleFor(name);
         // Keep the source lines intact for the arrows. Some already start with the rule.
         const inlineRule = /^(Đổi căn|Đạo hàm và thế tâm|Lấy đạo hàm tại 0|Đạo hàm của hàm cầu|Lập doanh thu|Tối đa hóa doanh thu|Đổi phần|Chia cho giai|Lập đa thức|Tìm x trước|Thặng dư|Đọc hệ số để lập|Chia cho định|Từng phần|Thế J|Lấy giới hạn)/.test(name);
         const paperLines = paperForm ?? (law && !inlineRule && e.g !== 3 &&
@@ -2125,7 +2166,7 @@
  <article class="exercise fbox"><div class="fcrumb"><div class="fline"><b>Bài ${k}/15</b> ${badge(e)} ${k <= 5 ? ' <b class="frank">Ưu tiên ' + k + '</b>' : ''}</div><button data-do="saved">${svg('Bookmark', 17)} ${hasItem(e, 'saved') ? 'Đã lưu' : 'Lưu bài'}</button></div>
  <div class="fsrc">${e.real ? 'Nguồn' : 'Dựa trên'} · ${srcLink(e.ref)} ${k === 1 ? ' · ' + number(t.pts, 1) + ' điểm' : ''}</div>
  <div class="problem tracedProblem" id="question-source">${w.q}</div>
- ${g === 4 ? `<p><b>Phương pháp.</b> ${e.audit.cramer ? 'Đề yêu cầu Cramer. Lời giải Gauss nằm ở mục đối chiếu.' : 'Đề cho tự chọn. Có thể trình bày bằng Gauss hoặc Cramer.'}</p>` : ''}
+ ${g === 4 ? `<p><b>Phương pháp.</b> ${e.audit.cramer ? 'Đề yêu cầu Cramer. Gauss nằm ở mục tham khảo.' : 'Đề cho tự chọn. Lời giải chính dùng Cramer, Gauss nằm ở mục cách phụ.'}</p>` : ''}
  <div class="fnote"><b>Nhận biết.</b> ${w.rule?'Ý a dùng giá 16. Ý b tìm giá bán nên giữ P là ẩn.':g===3 && !e.steps.some(step=>step.name==='Đọc hệ số để lập A') ? 'Đề đã cho ma trận A. Nếu đề hỏi hạng theo m, xét định thức trước khi thế m. Khi chéo hóa, ghép mỗi cột vectơ riêng trong P với đúng trị riêng trên đường chéo của D.' : t.tip}</div>
  ${g === 2 ? taylorReadingGuide() : ''}
  <details class="fwhy"><summary>${k <= 5 ? 'Vì sao xếp ưu tiên ' + k + '?' : 'Căn cứ chọn bài'} </summary><p>${e.why}</p>${k === 1 ? '' : sourcePanel(g)}</details>
